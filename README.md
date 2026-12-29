@@ -75,6 +75,8 @@ To make a word bold, or to add headings, lists, checklists, quotes and links, se
 SpeakLeaf adds small signs, such as `**` for bold. This is called Markdown, and other programs know it too. Press **Preview**
 to see how the note looks. In a checklist, click a box to tick it, while you write or in the preview.
 
+## Find a note
+
 To find an older note, press **All notes** on the left. Below it are separate lists:
 **Videos**, **Recordings**, **Tab notes** and **Text notes**. The arrow at the top takes you back to the menu.
 To hide these lists or show them again, press the small arrow beside **All notes**.
@@ -83,11 +85,15 @@ To see what you wrote and recorded on a certain day, press **Calendar**. It show
 days, and each kind has its own colour. Click a note to open it, or click its day to read more about everything from that day.
 A note stays on the day you started it, also when you add to it later.
 
+<p align="center">
+  <img src="docs/images/calendar.png" alt="The calendar: a month with notes inside its days" width="560">
+</p>
+
 Deleted notes go to **Trash**, at the bottom left, and stay there for 30 days. Open one and press **Restore** to get it back.
 
 ## Turn a video into text
 
-1. Press **New note**, then **Upload**.
+1. Press **New note**, then **Upload**. A click on the SpeakLeaf logo at the top left opens the same page.
 2. Choose the language spoken in the video.
 3. Press **Choose file**, and wait for the words to appear.
 4. If a word is wrong, click its line and correct it.

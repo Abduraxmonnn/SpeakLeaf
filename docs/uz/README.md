@@ -77,6 +77,8 @@ bosing. SpeakLeaf matnga kichik belgilar qoʻshadi, masalan, qalin soʻz uchun `
 dasturlar ham tushunadi. Eslatma qanday koʻrinishini bilish uchun **Koʻrish** tugmasini bosing.
 Vazifalar roʻyxatida bajarilgan ishni belgilash uchun uning katakchasini bosing, yozayotganda ham, koʻrishda ham.
 
+## Eslatmani topish
+
 Eski eslatmani topish uchun chap tomonda **Barcha eslatmalar** tugmasini bosing. Uning ostida alohida
 roʻyxatlar bor: **Videolar**, **Ovozli yozuvlar**, **Tab yozuvlari** va **Matnlar**. Yuqoridagi strelka menyuga qaytaradi.
 Bu roʻyxatlarni yigʻish yoki yoyish uchun **Barcha eslatmalar** yonidagi kichik strelkani bosing.
@@ -86,12 +88,16 @@ kunlar ichida turadi va har bir turning oʻz rangi bor. Ochish uchun eslatmani, 
 kunning oʻzini bosing.
 Eslatmaga keyin qoʻshimcha qilsangiz ham, u boshlangan kunida qoladi.
 
+<p align="center">
+  <img src="../images/calendar.uz.png" alt="Taqvim: bir oy, eslatmalar kunlar ichida" width="560">
+</p>
+
 Oʻchirilgan eslatmalar chap pastdagi **Savat** ga tushadi va u yerda 30 kun turadi. Eslatmani qaytarish uchun uni
 ochib, **Tiklash** tugmasini bosing.
 
 ## Videoni matnga aylantirish
 
-1. **Yangi eslatma** tugmasini, keyin **Yuklash** ni bosing.
+1. **Yangi eslatma** tugmasini, keyin **Yuklash** ni bosing. Chap tepadagi SpeakLeaf logotipi ham shu sahifani ochadi.
 2. Videoda qaysi tilda gapirilishini tanlang.
 3. **Fayl tanlash** tugmasini bosing va soʻzlar paydo boʻlishini kuting.
 4. Biror soʻz xato boʻlsa, oʻsha qatorni bosib, tuzating.
