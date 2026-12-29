@@ -72,6 +72,7 @@ export const uz: Texts = {
   strikethrough: "Ustidan chizilgan",
   bulletList: "Belgili roʻyxat",
   numberedList: "Raqamli roʻyxat",
+  checklist: "Vazifalar roʻyxati",
   quote: "Iqtibos",
   link: "Havola",
   preview: "Koʻrish",

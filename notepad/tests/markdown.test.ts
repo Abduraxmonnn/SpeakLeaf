@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { continueList, type Edit, type Format, format, plainLine } from "../src/notes/markdown";
+import { boxAt, continueList, type Edit, type Format, format, nextBox, plainLine, tick } from "../src/notes/markdown";
 
 /** Reads and writes the selection as [ and ], or a cursor as |. */
 function read(marked: string): [text: string, start: number, end: number] {
@@ -52,6 +52,34 @@ it("makes headings, lists and quotes, and takes them away again", () => {
   expect(press("numbers", "[- one\n- two]\n- three")).toBe("[1. one\n2. two]\n- three");
   expect(press("numbers", "[1. one\n2. two]")).toBe("[one\ntwo]");
   expect(press("quote", "[one\n]two")).toBe("> [one]\n\ntwo"); // a gap, or "two" would join the quote
+});
+
+it("makes checklists, and turns them into other lists", () => {
+  const change = (kind: Format, text: string) => {
+    const { from, to, insert } = format(text, 0, text.length, kind);
+    return text.slice(0, from) + insert + text.slice(to);
+  };
+  expect(change("checks", "milk\n\n- bread")).toBe("- [ ] milk\n\n- [ ] bread");
+  expect(change("checks", "- [ ] milk\n- [x] bread")).toBe("milk\nbread");
+  expect(change("bullets", "- [ ] milk\n- [x] bread")).toBe("- milk\n- bread");
+  expect(change("bullets", "- milk")).toBe("milk");
+  const next = continueList("- [x] milk", 10)!;
+  expect(next.insert).toBe("\n- [ ] ");
+});
+
+it("ticks a box at the cursor, and takes the tick away", () => {
+  const text = "To buy\n  - [ ] milk\n1. [X] bread\n- [ ](a) and [ ]";
+  const ticked = (at: number) => {
+    const mark = boxAt(text, at);
+    return mark === null ? null : tick(text, mark);
+  };
+  const milk = text.indexOf("[");
+  expect([milk - 1, milk, milk + 3, milk + 4].map((at) => boxAt(text, at))).toEqual([null, milk + 1, milk + 1, null]);
+  expect(ticked(milk + 2)).toMatchObject({ from: milk + 1, to: milk + 2, insert: "x" });
+  expect(ticked(text.indexOf("[X]") + 1)).toMatchObject({ insert: " " });
+  expect(boxAt(text, text.indexOf("[ ](a)") + 1)).toBeNull();
+  expect(boxAt(text, text.length - 1)).toBeNull();
+  expect(nextBox(text, text.indexOf("1."))).toBe(text.indexOf("X"));
 });
 
 it("makes links", () => {

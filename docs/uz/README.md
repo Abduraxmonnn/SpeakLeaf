@@ -72,9 +72,10 @@ yangi soʻzlar turadigan joyni bosing va koʻk **Gapirish** tugmasini bosing.
 Eslatmani qoʻlda yozish yoki tayyor matnni qoʻyish uchun **Yangi eslatma**, keyin **Matn** ni bosing. Oxirida **Tayyor**
 tugmasini bosing.
 
-Soʻzni qalin qilish yoki sarlavha, roʻyxat, iqtibos va havola qoʻshish uchun soʻzlarni belgilang va matn tepasidagi tugmani
+Soʻzni qalin qilish yoki sarlavha, roʻyxat, vazifalar roʻyxati, iqtibos va havola qoʻshish uchun soʻzlarni belgilang va matn tepasidagi tugmani
 bosing. SpeakLeaf matnga kichik belgilar qoʻshadi, masalan, qalin soʻz uchun `**`. Bu Markdown deb ataladi va uni boshqa
 dasturlar ham tushunadi. Eslatma qanday koʻrinishini bilish uchun **Koʻrish** tugmasini bosing.
+Vazifalar roʻyxatida bajarilgan ishni belgilash uchun uning katakchasini bosing, yozayotganda ham, koʻrishda ham.
 
 Eski eslatmani topish uchun chap tomonda **Barcha eslatmalar** tugmasini bosing. Uning ostida alohida
 roʻyxatlar bor: **Videolar**, **Ovozli yozuvlar**, **Tab yozuvlari** va **Matnlar**. Yuqoridagi strelka menyuga qaytaradi.

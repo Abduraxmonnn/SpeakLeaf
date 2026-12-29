@@ -1,6 +1,6 @@
-import { type ChangeEvent, type KeyboardEvent, type Ref, type RefObject, useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { type ChangeEvent, type KeyboardEvent, type MouseEvent, type Ref, type RefObject, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { useTexts } from "../i18n";
-import { continueList, type Edit, format, type Format } from "../notes/markdown";
+import { boxAt, continueList, type Edit, format, type Format, tick } from "../notes/markdown";
 import { type Dictation, moveCaret } from "../speech/dictation";
 
 export type Caret = [start: number, end: number];
@@ -99,6 +99,14 @@ export function NoteEditor({ ref, body, dictation, caret, placeholder, follow = 
     apply(edit);
   };
 
+  /** A click on a checkbox ticks it. */
+  const onClick = (event: MouseEvent<HTMLTextAreaElement>) => {
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    if (dictation || event.detail !== 1 || selectionStart !== selectionEnd) return;
+    const mark = boxAt(text, selectionStart);
+    if (mark !== null) apply(tick(text, mark));
+  };
+
   return (
     <div className="paper grid min-h-full flex-1">
       <div aria-hidden className={`paper-text pointer-events-none ${dictation ? "" : "invisible"}`}>
@@ -122,6 +130,7 @@ export function NoteEditor({ ref, body, dictation, caret, placeholder, follow = 
         value={text}
         onChange={change}
         onKeyDown={onKeyDown}
+        onClick={onClick}
         onSelect={rememberCaret}
         className={`paper-text block h-full min-h-full w-full resize-none overflow-hidden bg-transparent outline-none placeholder:text-kumo-placeholder ${dictation ? "text-transparent caret-(--text-color-kumo-default)" : ""}`}
       />

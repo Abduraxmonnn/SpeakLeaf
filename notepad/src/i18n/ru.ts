@@ -70,6 +70,7 @@ export const ru: Texts = {
   strikethrough: "Зачёркнутый",
   bulletList: "Маркированный список",
   numberedList: "Нумерованный список",
+  checklist: "Список задач",
   quote: "Цитата",
   link: "Ссылка",
   preview: "Просмотр",

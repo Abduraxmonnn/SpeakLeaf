@@ -120,7 +120,7 @@ export function NewNote({ way, onWay, language, onLanguage, folder, video, onFil
               <LayerCard.Primary className="flex flex-1 flex-col gap-3">
                 <FormatBar editor={editor} empty={!text.trim()} preview={preview} onPreview={setPreview} />
                 {preview ? (
-                  <MarkdownView text={text} />
+                  <MarkdownView text={text} onChange={onText} />
                 ) : (
                   <NoteEditor
                     ref={editor}

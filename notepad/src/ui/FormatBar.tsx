@@ -4,6 +4,7 @@ import {
   type Icon,
   LinkIcon,
   ListBulletsIcon,
+  ListChecksIcon,
   ListNumbersIcon,
   PencilSimpleIcon,
   QuotesIcon,
@@ -45,6 +46,7 @@ export function FormatBar({ editor, disabled = false, empty, preview, onPreview 
     [
       ["bullets", ListBulletsIcon, t.bulletList],
       ["numbers", ListNumbersIcon, t.numberedList],
+      ["checks", ListChecksIcon, t.checklist],
       ["quote", QuotesIcon, t.quote],
       ["link", LinkIcon, t.link],
     ],

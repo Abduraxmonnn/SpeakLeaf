@@ -65,7 +65,7 @@ export const TEXTS = {
       title: "Type a note and give it shape",
       text: "Write or paste anything. The buttons above the text add headings, lists and emphasis, and the preview shows the finished note.",
       points: [
-        "Headings, bold, italics, lists and quotes",
+        "Headings, bold, italics, lists, quotes and checklists to tick off",
         "Switch between editing and preview",
         "Download it as Markdown or plain text",
       ],
@@ -188,7 +188,7 @@ export const TEXTS = {
       title: "Eslatma yozing va uni tartibga soling",
       text: "Istalgan matnni yozing yoki qoʻying. Matn ustidagi tugmalar sarlavha, roʻyxat va ajratilgan soʻzlar qoʻshadi, koʻrish rejimi esa tayyor eslatmani koʻrsatadi.",
       points: [
-        "Sarlavha, qalin va qiya harf, roʻyxat, iqtibos",
+        "Sarlavha, qalin va qiya harf, roʻyxat, iqtibos va belgilab boriladigan vazifalar",
         "Tahrirlash va koʻrish orasida almashish",
         "Markdown yoki oddiy matn qilib yuklab olish",
       ],
@@ -314,7 +314,7 @@ export const TEXTS = {
       title: "Напишите заметку и наведите порядок",
       text: "Печатайте или вставляйте что угодно. Кнопки над текстом добавляют заголовки, списки и выделение, а просмотр показывает готовую заметку.",
       points: [
-        "Заголовки, жирный шрифт, курсив, списки и цитаты",
+        "Заголовки, жирный шрифт, курсив, списки, цитаты и задачи с отметками",
         "Переключение между правкой и просмотром",
         "Скачивание в Markdown или простым текстом",
       ],

@@ -71,9 +71,9 @@ where the new words should go, and press the blue **Speak** button.
 
 To type or paste a note instead, press **New note**, then **Text**. Press **Done** at the end.
 
-To make a word bold, or to add headings, lists, quotes and links, select the words and press a button above the text.
+To make a word bold, or to add headings, lists, checklists, quotes and links, select the words and press a button above the text.
 SpeakLeaf adds small signs, such as `**` for bold. This is called Markdown, and other programs know it too. Press **Preview**
-to see how the note looks.
+to see how the note looks. In a checklist, click a box to tick it, while you write or in the preview.
 
 To find an older note, press **All notes** on the left. Below it are separate lists:
 **Videos**, **Recordings**, **Tab notes** and **Text notes**. The arrow at the top takes you back to the menu.

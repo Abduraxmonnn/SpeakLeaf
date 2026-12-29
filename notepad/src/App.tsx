@@ -386,7 +386,7 @@ export function App() {
               <FormatBar editor={editor} disabled={speech.dictation !== null} empty={!open.body.trim()} preview={preview} onPreview={setPreview} />
               <div className="min-h-0 flex-1 overflow-y-auto pb-4">
                 {preview ? (
-                  <MarkdownView text={open.body} />
+                  <MarkdownView text={open.body} onChange={(body) => change(open.id, { body })} />
                 ) : (
                   <NoteEditor
                     ref={editor}

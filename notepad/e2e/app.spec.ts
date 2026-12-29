@@ -381,3 +381,27 @@ test("a recording can pause, with the microphone off, and go on in the same note
   await expect(page.getByRole("timer")).toHaveText("0:00");
   await expect(page.getByRole("button", { name: "Recordings 2" })).toBeVisible();
 });
+
+test("a checklist is ticked in the text and in the preview", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Text" }).click();
+  await page.getByRole("button", { name: "Checklist" }).click();
+  await page.keyboard.type("milk\nbread\n\n1. [ ] call Aziz"); // Enter carries the list on
+  await expect(note(page)).toHaveValue("- [ ] milk\n- [ ] bread\n\n1. [ ] call Aziz");
+
+  const line = await note(page).evaluate((box) => parseFloat(getComputedStyle(box).lineHeight));
+  await note(page).click({ position: { x: 17, y: line / 2 } });
+  await expect(note(page)).toHaveValue("- [x] milk\n- [ ] bread\n\n1. [ ] call Aziz");
+  await note(page).click({ position: { x: 60, y: line / 2 } }); // on the word nothing happens
+  await expect(note(page)).toHaveValue(/^- \[x\] milk/);
+
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(page.getByRole("checkbox", { name: "milk" })).toBeChecked();
+  await page.getByText("call Aziz").click(); // the words tick it too
+  await page.getByRole("checkbox", { name: "bread" }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("checkbox", { name: "bread" })).toBeFocused();
+  await page.getByRole("checkbox", { name: "milk" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(note(page)).toHaveValue("- [ ] milk\n- [x] bread\n\n1. [x] call Aziz");
+});

@@ -70,6 +70,7 @@ export const en = {
   strikethrough: "Strikethrough",
   bulletList: "Bulleted list",
   numberedList: "Numbered list",
+  checklist: "Checklist",
   quote: "Quote",
   link: "Link",
   preview: "Preview",

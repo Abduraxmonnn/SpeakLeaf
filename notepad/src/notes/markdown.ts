@@ -1,6 +1,6 @@
 // Notes are Markdown text. These functions work out what a formatting button, or Enter in a list, changes in the text.
 
-export type Format = "bold" | "italic" | "strike" | "h1" | "h2" | "h3" | "bullets" | "numbers" | "quote" | "link";
+export type Format = "bold" | "italic" | "strike" | "h1" | "h2" | "h3" | "bullets" | "numbers" | "checks" | "quote" | "link";
 
 /** Put `insert` in place of the text between `from` and `to`, then select from `start` to `end`. */
 export interface Edit {
@@ -12,7 +12,7 @@ export interface Edit {
 }
 
 const MARKS = { bold: "**", italic: "_", strike: "~~" };
-const LINE_STARTS = { h1: "# ", h2: "## ", h3: "### ", bullets: "- ", quote: "> " };
+const LINE_STARTS = { h1: "# ", h2: "## ", h3: "### ", bullets: "- ", checks: "- [ ] ", quote: "> " };
 
 /** What makes a line a heading, a list item or a quote. */
 const LINE_START = /^([ \t]*)(#{1,6}|[-*+](?: \[[ xX]\])?|\d{1,9}[.)]|>)[ \t]+/;
@@ -82,7 +82,7 @@ function lines(text: string, start: number, end: number, kind: keyof typeof LINE
   const has = (row: string) => {
     const sign = LINE_START.exec(row)?.[2];
     if (!sign) return false;
-    return kind === "numbers" ? /^\d/.test(sign) : kind === "bullets" ? /^[-*+]/.test(sign) : `${sign} ` === LINE_STARTS[kind];
+    return kind === "numbers" ? /^\d/.test(sign) : kind === "bullets" ? /^[-*+]$/.test(sign) : kind === "checks" ? sign.includes("[") : `${sign} ` === LINE_STARTS[kind];
   };
   const isUsed = (row: string) => rows.length === 1 || row.trim() !== "";
   const undo = rows.every((row) => !isUsed(row) || has(row));
@@ -92,14 +92,14 @@ function lines(text: string, start: number, end: number, kind: keyof typeof LINE
     const words = row.replace(LINE_START, "$1");
     if (undo) return words;
     if (kind === "numbers") return words.replace(/^[ \t]*/, (indent) => `${indent}${++number}. `);
-    if (kind === "bullets") return words.replace(/^[ \t]*/, (indent) => `${indent}- `);
+    if (kind === "bullets" || kind === "checks") return words.replace(/^[ \t]*/, (indent) => indent + LINE_STARTS[kind]);
     return LINE_STARTS[kind] + words.trimStart();
   });
   const body = changed.join("\n");
 
   // Without an empty line, Markdown takes the text below a list or quote as part of it.
   const below = next < 0 ? "" : text.slice(next + 1).split("\n", 1)[0]!;
-  const isBlock = kind === "bullets" || kind === "numbers" || kind === "quote";
+  const isBlock = kind === "bullets" || kind === "checks" || kind === "numbers" || kind === "quote";
   const gap = !undo && isBlock && below.trim() && !LINE_START.test(below) ? "\n" : "";
 
   const edit = { from, to, insert: body + gap };
@@ -130,6 +130,20 @@ export function continueList(text: string, at: number): Edit | null {
   const insert = `\n${indent}${next} `;
   return { from: at, to: at, insert, start: at + insert.length, end: at + insert.length };
 }
+
+/** Ticks the box whose mark is at `mark`, or takes the tick away. */
+export const tick = (text: string, mark: number): Edit => ({ from: mark, to: mark + 1, insert: text[mark] === " " ? "x" : " ", start: mark + 2, end: mark + 2 });
+
+/** The place of the mark in the checkbox that a cursor touches, or null when there is none. */
+export function boxAt(text: string, at: number): number | null {
+  const from = text.lastIndexOf("\n", at - 1) + 1;
+  const head = /^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+\[[ xX]\](?=[ \t])/.exec(text.slice(from).split("\n", 1)[0]!)?.[0];
+  const mark = head ? from + head.length - 2 : null;
+  return mark !== null && at >= mark - 1 && at <= mark + 2 ? mark : null;
+}
+
+/** The place of the mark in the first checkbox after `from`, where a list item starts. */
+export const nextBox = (text: string, from: number): number => from + text.slice(from).search(/\[[ xX]\]/) + 1;
 
 /** One line of a note without its Markdown signs, for names in lists and of files. */
 export const plainLine = (line: string): string =>
