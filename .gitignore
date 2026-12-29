@@ -1,0 +1,19 @@
+# Each of the two folders also has its own .gitignore.
+
+# Installed or made by commands
+node_modules
+dist
+.vite
+.vercel
+
+# Private: settings, and notes or exports kept inside the project folder
+.env*
+/SpeakLeaf/
+/SpeakLeaf *.zip
+
+# Made by editors and computers
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+/.claude/
