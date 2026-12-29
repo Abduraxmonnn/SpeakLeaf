@@ -1,0 +1,266 @@
+import { Badge } from "@cloudflare/kumo/components/badge";
+import { Button } from "@cloudflare/kumo/components/button";
+import { InputGroup } from "@cloudflare/kumo/components/input-group";
+import { Sidebar, useSidebar } from "@cloudflare/kumo/components/sidebar";
+import { Text } from "@cloudflare/kumo/components/text";
+import {
+  ArrowLeftIcon,
+  BrowserIcon,
+  FilmStripIcon,
+  GearSixIcon,
+  GithubLogoIcon,
+  type Icon,
+  MagnifyingGlassIcon,
+  MicrophoneIcon,
+  MoonIcon,
+  NotebookIcon,
+  NoteIcon,
+  PlusIcon,
+  PushPinIcon,
+  SunIcon,
+  TextTIcon,
+  UploadSimpleIcon,
+  VideoCameraIcon,
+  WarningCircleIcon,
+} from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTexts } from "../i18n";
+import { isBlank, kindOf, nameOf, searchNotes, sortNotes } from "../notes/notes";
+import { canListenToTab } from "../speech/tab";
+import type { Note, Video } from "../storage/database";
+import type { useFolder } from "../storage/useFolder";
+import { Logo } from "./Logo";
+import type { Way } from "./NewNote";
+import { useSetting } from "./settings";
+
+interface Props {
+  notes: Note[];
+  videos: Video[];
+  /** The note or the saved video on the page, if there is one. */
+  shown: { note?: string; video?: string };
+  dark: boolean;
+  onOpen: (id: string) => void;
+  /** Starts a note, in the way that was used last unless another is given. */
+  onNew: (way?: Way) => void;
+  onOpenVideo: (video: Video) => void;
+  onUpload: () => void;
+  folder: Pick<ReturnType<typeof useFolder>, "status" | "reconnect">;
+  onSettings: () => void;
+  onToggleDark: () => void;
+}
+
+// TinyASR's licence (GPL) asks that people who use the site can find its source code.
+const SOURCE_CODE = "https://github.com/Abduraxmonnn/SpeakLeaf";
+
+// Filled, so that it stands out among the notes.
+const FromVideoIcon = ({ className }: { className?: string }) => <VideoCameraIcon weight="fill" className={className} />;
+const FromTabIcon = ({ className }: { className?: string }) => <BrowserIcon weight="fill" className={className} />;
+const RecordedIcon = ({ className }: { className?: string }) => <MicrophoneIcon weight="fill" className={className} />;
+
+/** The lists in the menu: everything, and one for each way to start a note. */
+const LISTS = [
+  { id: "notes", icon: NotebookIcon, name: "allNotes", way: undefined },
+  { id: "videos", icon: FilmStripIcon, name: "videos", way: "upload" },
+  { id: "recordings", icon: MicrophoneIcon, name: "recordings", way: "record" },
+  { id: "tab", icon: BrowserIcon, name: "tabNotes", way: "listen" },
+  { id: "text", icon: TextTIcon, name: "textNotes", way: "text" },
+] as const;
+type List = (typeof LISTS)[number]["id"];
+
+/** The main menu. Each of its rows turns it into that list. */
+export function NotesSidebar({ notes, videos, shown, dark, onOpen, onNew, onOpenVideo, onUpload, folder, onSettings, onToggleDark }: Props) {
+  const t = useTexts();
+  const [view, setView] = useState<"menu" | "list">("menu");
+  const [list, setList] = useState<List>("notes");
+  const [query, setQuery] = useState("");
+  const { open, setOpenMobile } = useSidebar();
+  const [, remember] = useSetting("sidebar", "open");
+  useEffect(() => remember(open ? "open" : "closed"), [open, remember]);
+  const written = useMemo(() => notes.filter((note) => !isBlank(note) || note.id === shown.note), [notes, shown.note]);
+  const inList = useMemo(() => (list === "notes" ? written : written.filter((note) => kindOf(note) === list)), [written, list]);
+  const found = useMemo(() => sortNotes(searchNotes(inList, query)), [inList, query]);
+  const counts = useMemo(() => {
+    const counts: Record<List, number> = { notes: written.length, videos: videos.length, recordings: 0, tab: 0, text: 0 };
+    for (const note of written) if (!isBlank(note)) counts[kindOf(note)]++;
+    return counts;
+  }, [written, videos]);
+  const { name, way } = LISTS.find(({ id }) => id === list)!;
+  // The list that the open note was chosen from, or else the one with everything.
+  const current = shown.video ? "videos" : shown.note ? (inList.some((note) => note.id === shown.note) ? list : "notes") : undefined;
+
+  // The button that was pressed slides away, so the keyboard moves on to the list, and later back again.
+  const row = useRef<HTMLButtonElement>(null); // the row of the list that was open last
+  const back = useRef<HTMLButtonElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    (view === "list" ? back : row).current?.focus({ preventScroll: true });
+  }, [view, list]);
+  const show = (next: "menu" | List) => {
+    moved.current = true;
+    setQuery("");
+    setView(next === "menu" ? "menu" : "list");
+    if (next !== "menu") setList(next);
+  };
+
+  /** On a phone the sidebar covers the page, so it closes after a choice. */
+  const choose = (action: () => void) => () => {
+    action();
+    setOpenMobile(false);
+  };
+
+  return (
+    <Sidebar aria-label={t.notes}>
+      <Sidebar.Header className="border-b-0 px-5 pt-2">
+        <Logo size={26} />
+        <span className="ml-1.5 text-lg font-semibold">SpeakLeaf</span>
+        <a
+          href={SOURCE_CODE}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t.sourceCode}
+          title={t.sourceCode}
+          className="ml-auto rounded p-1 text-kumo-subtle outline-none hover:text-kumo-default focus-visible:ring-2 focus-visible:ring-kumo-focus"
+        >
+          <GithubLogoIcon size={20} weight="fill" />
+        </a>
+      </Sidebar.Header>
+
+      <Sidebar.SlidingViews activeKey={view}>
+        <Sidebar.SlidingView value="menu">
+          <Sidebar.Content>
+            <Button variant="primary" size="lg" className="w-full justify-center" icon={PlusIcon} onClick={choose(() => onNew())}>
+              {t.newNote}
+            </Button>
+            <Sidebar.Menu className="mt-3 gap-1">
+              {/* "All notes" holds what the lists below it hold, so it looks different from them. */}
+              {LISTS.filter(({ id }) => id !== "tab" || canListenToTab || counts.tab > 0).map(({ id, icon, name }) => (
+                <MenuRow key={id} ref={id === list ? row : undefined} icon={icon} active={id === current} count={counts[id]} main={id === "notes"} onClick={() => show(id)}>
+                  {t[name]}
+                </MenuRow>
+              ))}
+            </Sidebar.Menu>
+          </Sidebar.Content>
+        </Sidebar.SlidingView>
+
+        <Sidebar.SlidingView value="list">
+          <div className="flex shrink-0 items-center gap-1 px-3.5 pt-3">
+            <Button ref={back} variant="ghost" shape="square" icon={ArrowLeftIcon} aria-label={t.back} title={t.back} onClick={() => show("menu")} />
+            <Text bold as="h2">
+              {t[name]}
+            </Text>
+          </div>
+          <Sidebar.Content>
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full justify-center"
+              icon={list === "videos" ? UploadSimpleIcon : PlusIcon}
+              onClick={choose(() => (list === "videos" ? onUpload() : onNew(way)))}
+            >
+              {list === "videos" ? t.uploadVideo : t.newNote}
+            </Button>
+            {list !== "videos" && (
+              <div className="pt-3">
+                <InputGroup>
+                  <InputGroup.Addon>
+                    <MagnifyingGlassIcon />
+                  </InputGroup.Addon>
+                  <InputGroup.Input type="search" aria-label={t.searchNotes} placeholder={t.searchNotes} value={query} onChange={(e) => setQuery(e.target.value)} />
+                </InputGroup>
+              </div>
+            )}
+            <Sidebar.Menu aria-label={t[name]} className="mt-3">
+              {list === "videos" &&
+                videos.map((video) => (
+                  <Sidebar.MenuItem key={video.id}>
+                    <Sidebar.MenuButton active={video.id === shown.video} icon={FilmStripIcon} onClick={choose(() => onOpenVideo(video))}>
+                      {video.fileName}
+                    </Sidebar.MenuButton>
+                  </Sidebar.MenuItem>
+                ))}
+              {found.map((note) => (
+                <Sidebar.MenuItem key={note.id}>
+                  <Sidebar.MenuButton
+                    active={note.id === shown.note}
+                    icon={note.videoId ? FromVideoIcon : note.recorded === "tab" ? FromTabIcon : note.recorded ? RecordedIcon : note.pinned ? PushPinIcon : NoteIcon}
+                    onClick={choose(() => onOpen(note.id))}
+                  >
+                    {nameOf(note, t.newNote)}
+                    {(note.videoId || note.recorded) && <span className="sr-only">{note.videoId ? t.fromVideo : note.recorded === "tab" ? t.fromTab : t.recorded}</span>}
+                    {(note.videoId || note.recorded) && note.pinned && <PushPinIcon size={14} aria-hidden className="shrink-0 text-kumo-subtle" />}
+                  </Sidebar.MenuButton>
+                </Sidebar.MenuItem>
+              ))}
+            </Sidebar.Menu>
+            {!found.length && !(list === "videos" && videos.length) && (
+              <p className="px-3 py-2 text-sm text-kumo-subtle">{query.trim() ? t.noMatch(query.trim()) : list === "videos" ? t.noVideos : t.noNotes}</p>
+            )}
+          </Sidebar.Content>
+        </Sidebar.SlidingView>
+      </Sidebar.SlidingViews>
+
+      <Sidebar.Footer className="h-auto flex-col items-stretch gap-2 border-t-0 pb-3">
+        {folder.status === "ask" && (
+          <Button icon={<WarningCircleIcon weight="fill" className="text-kumo-warning" />} onClick={folder.reconnect}>
+            {t.reconnectFolder}
+          </Button>
+        )}
+        <div className="flex items-center">
+          <Button
+            variant="ghost"
+            className="h-10 flex-1 justify-start gap-3 rounded-xl px-3 text-base"
+            icon={folder.status === "problem" ? <WarningCircleIcon size={20} weight="fill" className="text-kumo-warning" /> : <GearSixIcon size={20} />}
+            onClick={onSettings}
+          >
+            {t.settings}
+          </Button>
+          <Button
+            variant="ghost"
+            shape="square"
+            icon={dark ? SunIcon : MoonIcon}
+            aria-label={dark ? t.lightMode : t.darkMode}
+            title={dark ? t.lightMode : t.darkMode}
+            onClick={onToggleDark}
+          />
+          <Sidebar.Trigger aria-label={t.hideSidebar} title={t.hideSidebar} />
+        </div>
+      </Sidebar.Footer>
+    </Sidebar>
+  );
+}
+
+interface MenuRowProps {
+  ref?: React.Ref<HTMLButtonElement>;
+  icon: Icon;
+  active: boolean;
+  count: number;
+  /** Stands out from the other rows. */
+  main: boolean;
+  onClick: () => void;
+  children: string;
+}
+
+function MenuRow({ ref, icon: Icon, active, count, main, onClick, children }: MenuRowProps) {
+  return (
+    <Sidebar.MenuItem className={main ? "mb-3" : undefined}>
+      <Sidebar.MenuButton
+        ref={ref}
+        active={active}
+        icon={<Icon size={main ? 24 : 20} weight={main ? "fill" : "regular"} className={`shrink-0 ${main ? "text-kumo-link" : ""}`} />}
+        onClick={onClick}
+        className={`rounded-xl text-base ${main ? "min-h-13 border border-kumo-line font-semibold shadow-xs" : "min-h-10 font-normal"}`}
+      >
+        {children}
+        {main ? (
+          <Badge variant="info" className="ml-auto tabular-nums">
+            {count}
+          </Badge>
+        ) : (
+          <span className="ml-auto text-sm tabular-nums text-kumo-subtle">{count}</span>
+        )}
+      </Sidebar.MenuButton>
+    </Sidebar.MenuItem>
+  );
+}

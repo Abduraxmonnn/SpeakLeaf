@@ -1,0 +1,419 @@
+import { Badge } from "@cloudflare/kumo/components/badge";
+import { Banner } from "@cloudflare/kumo/components/banner";
+import { Button } from "@cloudflare/kumo/components/button";
+import { DropdownMenu } from "@cloudflare/kumo/components/dropdown";
+import { LayerCard } from "@cloudflare/kumo/components/layer-card";
+import { Sidebar } from "@cloudflare/kumo/components/sidebar";
+import { useKumoToastManager } from "@cloudflare/kumo/components/toast";
+import { CopyIcon, ExportIcon, PushPinIcon, PushPinSlashIcon, TrashIcon, VideoCameraIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTexts } from "./i18n";
+import { exportNote, isBlank, nameOf } from "./notes/notes";
+import { useNotes } from "./notes/useNotes";
+import { LANGUAGES } from "./speech/files";
+import { type Source, useDictation } from "./speech/useDictation";
+import { useBackup } from "./storage/useBackup";
+import type { Video } from "./storage/database";
+import { useFolder } from "./storage/useFolder";
+import { DeleteDialog } from "./ui/DeleteDialog";
+import { FormatBar } from "./ui/FormatBar";
+import { MarkdownView } from "./ui/MarkdownView";
+import { NewNote, type Way, WAYS } from "./ui/NewNote";
+import { type Caret, type EditorHandle, NoteEditor } from "./ui/NoteEditor";
+import { NotesSidebar } from "./ui/NotesSidebar";
+import { Problem } from "./ui/Problem";
+import { download } from "./ui/download";
+import { SettingsDialog } from "./ui/SettingsDialog";
+import { useSetting } from "./ui/settings";
+import { ShowSidebar } from "./ui/ShowSidebar";
+import { LinkDialog, SourceLink } from "./ui/SourceLink";
+import { SpeakBar } from "./ui/SpeakBar";
+import { TranscriptWindow, useSmallWindow } from "./ui/TranscriptWindow";
+import { VideoView } from "./ui/VideoView";
+import { useVideo } from "./video/useVideo";
+import { Analytics } from "@vercel/analytics/react";
+
+export function App() {
+  const t = useTexts();
+  const { notes, open, openNote, change, add, remove, saveNow, isUnsaved, saveFailed, latest } = useNotes();
+  const toasts = useKumoToastManager();
+  const caret = useRef<Caret | null>(null);
+  const editor = useRef<EditorHandle>(null);
+  const [previewing, setPreview] = useState(false);
+  const [deletingId, setDeletingId] = useState(""); // the note that the person is asked about
+  const [linkingId, setLinkingId] = useState(""); // the note whose video link is asked for
+  const openId = open?.id;
+  useLayoutEffect(() => {
+    setPreview(false);
+    caret.current = null; // each note starts with speech going to its end
+  }, [openId]);
+
+  const [languageCode, setLanguageCode] = useSetting("language", LANGUAGES[0]!.code);
+  const language = LANGUAGES.find((l) => l.code === languageCode) ?? LANGUAGES[0]!;
+  const recorded = useRef<{ id: string; by: true | "tab" }>({ id: "", by: true }); // the note that the current recording makes
+  const saveSpoken = useCallback((id: string, body: string) => change(id, id === recorded.current.id ? { body, recorded: recorded.current.by } : { body }), [change]);
+  const speech = useDictation(language, saveSpoken);
+
+  // The video page and the folder need each other: one keeps its files in the other.
+  const savingVideo = useRef({ saveNow: async () => {}, isUnsaved: (_id: string): boolean => false });
+  const flush = () => Promise.all([saveNow(), savingVideo.current.saveNow()]);
+  const folder = useFolder({
+    flush,
+    isBusy: (id) => isUnsaved(id) || savingVideo.current.isUnsaved(id) || (speech.dictation !== null && id === openId),
+    onConflict: (count) =>
+      toasts.add({
+        title: t.changedOnTwoDevices(count),
+        description: t.bothKept,
+        timeout: 15_000,
+      }),
+  });
+  const video = useVideo(folder);
+  useEffect(() => {
+    savingVideo.current = video;
+  });
+  const backup = useBackup({
+    flush,
+    mediaOf: folder.mediaOf,
+    onExported: (missing) =>
+      toasts.add(
+        missing
+          ? {
+              title: t.exportedWithoutVideos,
+              description: t.missingVideos(missing),
+              variant: "warning",
+              timeout: 15_000,
+            }
+          : { title: t.exported },
+      ),
+    onImported: ({ notes, videos, both }) =>
+      toasts.add({
+        title: notes || videos ? t.imported(notes, videos) : t.nothingNew,
+        description: both ? t.importedBoth(both) : undefined,
+      }),
+  });
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [page, setPage] = useState<"new" | "notes" | "video" | null>(null);
+  const [chosenWay, setWay] = useSetting("newNote", "record");
+  const way = WAYS.find((w) => w === chosenWay) ?? "record";
+  const from: Source = way === "listen" ? "tab" : "microphone";
+  const [draftId, setDraftId] = useState(""); // the note being typed on the page for a new note
+  const loaded = notes !== null;
+  useEffect(() => {
+    if (loaded) setPage(latest.current.every(isBlank) ? "new" : "notes");
+  }, [loaded, latest]);
+  const startNew = (next?: Way) => {
+    setDraftId("");
+    if (next) setWay(next);
+    if (!video.busy) video.reset();
+    setPage("new");
+  };
+
+  const [sidebar] = useSetting("sidebar", "open");
+  const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const [mode, setMode] = useSetting("mode", systemDark ? "dark" : "light");
+  useEffect(() => {
+    document.documentElement.dataset.mode = mode;
+  }, [mode]);
+
+  const listeningToTab = page === "new" && from === "tab" && ["opening", "listening", "finishing"].includes(speech.status);
+  const small = useSmallWindow(listeningToTab);
+
+  // A new recording: once it has ended, its note opens.
+  const recording = useRef<{ id: string; heard: boolean } | null>(null);
+  const record = () => {
+    caret.current = null;
+    const id = add();
+    recording.current = { id, heard: false };
+    recorded.current = { id, by: from === "tab" ? "tab" : true };
+    void speech.start(id, "", 0, from);
+    if (from === "tab" && small.supported) void small.open(); // the same click may open both
+  };
+  const { status: speechStatus, reportNothingHeard } = speech;
+  useEffect(() => {
+    if (!recording.current) return;
+    if (speechStatus === "listening") recording.current.heard = true;
+    if (speechStatus !== "ready") return;
+    const { id, heard } = recording.current;
+    recording.current = null;
+    const note = latest.current.find((n) => n.id === id);
+    if (note && !isBlank(note)) {
+      setPage("notes");
+      if (note.recorded === "tab" && !note.link) setLinkingId(id);
+    } else if (heard) reportNothingHeard();
+  }, [speechStatus, reportNothingHeard, latest]);
+
+  const speak = () => {
+    if (!open) return;
+    setPreview(false);
+    recorded.current.id = "";
+    const at = Math.min(caret.current?.[1] ?? open.body.length, open.body.length);
+    void speech.start(open.id, open.body, at);
+  };
+
+  // Speaking belongs to one note, so it ends (and is saved) before another note opens.
+  const afterSpeech = (action: () => void) => {
+    recording.current = null;
+    void speech.stop().then(action);
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const speaking = (page === "notes" && !deletingId && !linkingId) || (page === "new" && (way === "record" || way === "listen"));
+      if (!speaking || event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.repeat) return;
+      event.preventDefault();
+      if (speech.status === "listening") void speech.stop();
+      else if (speech.status === "ready") (page === "new" ? record : speak)();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (!notes || !open || !page) return null;
+
+  // After a cancelled or deleted video there is nothing to show but the place to choose another one.
+  const starting = page === "new" || (page === "video" && video.stage === "empty");
+  const draft = notes.find((n) => n.id === draftId);
+
+  const source = open.videoId ? video.saved.find((v) => v.id === open.videoId) : undefined;
+  const openVideo = (saved: Video) => {
+    if (video.id !== saved.id) {
+      if (video.busy)
+        return void toasts.add({ title: t.videoBusy, description: t.videoBusyWhy, variant: "warning" });
+      void video.saveNow().then(() => video.open(saved));
+    }
+    setPage("video");
+  };
+
+  const preview = previewing && !speech.dictation && open.body.trim() !== "";
+  const current = () => latest.current.find((n) => n.id === open.id) ?? open;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(current().body);
+      toasts.add({ title: t.noteCopied });
+    } catch {
+      toasts.add({ title: t.noteNotCopied, variant: "error" });
+    }
+  };
+  const downloadNote = (format: "txt" | "md") => {
+    const { name, text } = exportNote(current(), format);
+    download(name, new Blob([text], { type: "text/plain;charset=utf-8" }));
+  };
+  const deleteNote = () =>
+    afterSpeech(() => {
+      const undo = remove(open.id);
+      if (latest.current.every(isBlank)) startNew();
+      const id = toasts.add({
+        title: t.noteDeleted,
+        timeout: 10_000,
+        actions: [
+          {
+            children: t.undo,
+            onClick: () => {
+              undo();
+              setPage("notes");
+              toasts.close(id);
+            },
+          },
+        ],
+      });
+    });
+
+  return (
+    <Sidebar.Provider collapsible="offcanvas" defaultOpen={sidebar === "open"} className="h-dvh bg-kumo-canvas text-kumo-default">
+      {import.meta.env.PROD && <Analytics />}
+      <NotesSidebar
+        notes={notes}
+        videos={video.saved}
+        shown={page === "notes" ? { note: open.id } : page === "video" ? { video: video.id } : {}}
+        dark={mode === "dark"}
+        onOpen={(id) => {
+          setPage("notes");
+          if (id !== open.id) afterSpeech(() => openNote(id));
+        }}
+        onNew={(next) => afterSpeech(() => startNew(next))}
+        onOpenVideo={(saved) => afterSpeech(() => openVideo(saved))}
+        onUpload={() => afterSpeech(() => startNew("upload"))}
+        folder={folder}
+        onSettings={() => setSettingsOpen(true)}
+        onToggleDark={() => setMode(mode === "dark" ? "light" : "dark")}
+      />
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} folder={folder} backup={backup} />
+      {starting && (
+        <NewNote
+          way={page === "video" ? "upload" : way}
+          onWay={startNew}
+          language={language}
+          onLanguage={setLanguageCode}
+          folder={folder}
+          video={video}
+          onFile={(file) => {
+            setWay("upload");
+            setPage("video");
+            void video.transcribe(file, language);
+          }}
+          onShowVideo={() => setPage("video")}
+          speech={speech}
+          onSmallWindow={small.supported && !small.window ? small.open : undefined}
+          caret={caret}
+          onSpeak={record}
+          text={draft?.body ?? ""}
+          onText={(body) => (draft ? change(draft.id, { body }) : setDraftId(add({ body })))}
+          onDone={() => setPage("notes")}
+        />
+      )}
+      {small.window && <TranscriptWindow window={small.window} speech={speech} dark={mode === "dark"} />}
+      {page === "video" && !starting && (
+        <VideoView
+          video={video}
+          language={language}
+          folder={folder}
+          onSaveNote={(note) => {
+            add(note);
+            setPage("notes");
+            const id = toasts.add({
+              title: t.savedAsNote,
+              description:
+                folder.status !== "none"
+                  ? t.videoKeptInFolder
+                  : folder.supported
+                    ? t.videoKeptOfferFolder
+                    : t.videoKeptInBrowser,
+              actions:
+                folder.status === "none" && folder.supported
+                  ? [
+                      {
+                        children: t.chooseFolder,
+                        onClick: () => {
+                          setSettingsOpen(true);
+                          toasts.close(id);
+                        },
+                      },
+                    ]
+                  : undefined,
+            });
+          }}
+        />
+      )}
+      {!starting && (
+        <main className={page === "notes" ? "flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-8" : "hidden"}>
+          <header className="flex flex-wrap items-center gap-1">
+            <ShowSidebar folder={folder} />
+            <div className="min-w-48 flex-1">
+              <input
+                aria-label={t.title}
+                placeholder={t.untitled}
+                value={open.title}
+                onChange={(e) => change(open.id, { title: e.target.value })}
+                className="w-full truncate rounded bg-transparent text-xl font-semibold outline-none placeholder:text-kumo-placeholder focus-visible:ring-2 focus-visible:ring-kumo-focus"
+              />
+              <div className="flex flex-wrap items-center gap-x-3 text-sm text-kumo-subtle">
+                {t.longDate(open.createdAt)}
+                {source && (
+                  <Button size="sm" icon={VideoCameraIcon} onClick={() => afterSpeech(() => openVideo(source))}>
+                    {t.openVideo}
+                  </Button>
+                )}
+                {(open.link || open.recorded === "tab") && <SourceLink link={open.link} onEdit={() => setLinkingId(open.id)} />}
+              </div>
+            </div>
+            <div className="ml-auto flex items-center gap-1">
+              <Button
+                shape="square"
+                variant="ghost"
+                icon={open.pinned ? PushPinSlashIcon : PushPinIcon}
+                aria-label={open.pinned ? t.unpinNote : t.pinNote}
+                title={open.pinned ? t.unpinNote : t.pinNote}
+                onClick={() => change(open.id, { pinned: !open.pinned })}
+              />
+              <Button shape="square" variant="ghost" icon={CopyIcon} aria-label={t.copyNote} title={t.copyNote} disabled={!open.body} onClick={copy} />
+              <DropdownMenu>
+                <DropdownMenu.Trigger
+                  render={<Button shape="square" variant="ghost" icon={ExportIcon} aria-label={t.exportNote} title={t.exportNote} disabled={isBlank(open)} />}
+                />
+                <DropdownMenu.Content>
+                  <DropdownMenu.Item onClick={() => downloadNote("txt")}>{t.textFile}</DropdownMenu.Item>
+                  <DropdownMenu.Item onClick={() => downloadNote("md")}>{t.markdownFile}</DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu>
+              <Button variant="destructive" icon={TrashIcon} aria-label={t.deleteNote} onClick={() => (isBlank(open) ? deleteNote() : setDeletingId(open.id))}>
+                {t.delete}
+              </Button>
+            </div>
+          </header>
+
+          {saveFailed && (
+            <Banner
+              variant="error"
+              icon={<WarningCircleIcon weight="fill" />}
+              title={t.notSaved}
+              description={t.notSavedWhy}
+            />
+          )}
+          <Problem text={speech.problem} onClose={speech.dismissProblem} />
+
+          <LayerCard className="flex min-h-0 flex-1 flex-col">
+            <LayerCard.Secondary className="flex items-center justify-between">
+              <span aria-live="polite">
+                {speech.status === "listening" ? (
+                  <Badge variant="error" appearance="dot">
+                    {t.listening}
+                  </Badge>
+                ) : (
+                  <Badge variant="neutral" appearance="dot">
+                    {speech.status === "finishing" ? t.finishing : t.notListening}
+                  </Badge>
+                )}
+              </span>
+              <span className="text-sm">{t.audioStays}</span>
+            </LayerCard.Secondary>
+            <LayerCard.Primary className="flex min-h-0 flex-1 flex-col gap-3 pb-0">
+              <FormatBar editor={editor} disabled={speech.dictation !== null} empty={!open.body.trim()} preview={preview} onPreview={setPreview} />
+              <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+                {preview ? (
+                  <MarkdownView text={open.body} />
+                ) : (
+                  <NoteEditor
+                    ref={editor}
+                    key={open.id}
+                    body={open.body}
+                    dictation={speech.dictation}
+                    caret={caret}
+                    placeholder={t.startTyping}
+                    onChange={(text, caret) => {
+                      if (speech.dictation) return speech.type(text, caret);
+                      change(open.id, { body: text });
+                      return true;
+                    }}
+                  />
+                )}
+              </div>
+            </LayerCard.Primary>
+          </LayerCard>
+
+          <SpeakBar
+            status={speech.status}
+            progress={speech.progress}
+            language={language}
+            onLanguage={setLanguageCode}
+            onDownload={speech.download}
+            onSpeak={speak}
+            onStop={() => void speech.stop()}
+          />
+          <LinkDialog
+            open={linkingId === open.id}
+            onOpenChange={(asking) => setLinkingId(asking ? open.id : "")}
+            link={open.link}
+            onSave={(link) => change(open.id, { link })}
+          />
+          <DeleteDialog
+            open={deletingId === open.id}
+            onOpenChange={(asking) => setDeletingId(asking ? open.id : "")}
+            title={t.deleteNoteTitle}
+            text={t.deleteNoteText(nameOf(open))}
+            onDelete={deleteNote}
+          />
+        </main>
+      )}
+    </Sidebar.Provider>
+  );
+}
