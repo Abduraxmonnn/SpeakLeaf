@@ -15,6 +15,7 @@ import { DeleteDialog } from "./DeleteDialog";
 import { download } from "./download";
 import { Problem } from "./Problem";
 import { ShowSidebar } from "./ShowSidebar";
+import { SubtitleDialog } from "./SubtitleDialog";
 
 interface Props {
   video: ReturnType<typeof useVideo>;
@@ -33,6 +34,8 @@ export function VideoView({ video, language, folder, onSaveNote }: Props) {
   const working = stage === "preparing" || stage === "transcribing" || making !== null;
 
   const [deleting, setDeleting] = useState(false);
+  const [styling, setStyling] = useState(false); // choosing how the subtitles look
+  const [at, setAt] = useState(0);
 
   // The browser asks before the page closes while there is work that would be lost.
   useEffect(() => {
@@ -120,9 +123,10 @@ export function VideoView({ video, language, folder, onSaveNote }: Props) {
               variant="primary"
               size="lg"
               icon={SubtitlesIcon}
-              onClick={async () => {
-                const place = await video.makeVideo();
-                if (place) toasts.add({ title: place === "folder" ? t.videoSavedInFolder : t.videoSaved });
+              onClick={() => {
+                player.current?.pause();
+                setAt(player.current?.currentTime ?? 0);
+                setStyling(true);
               }}
             >
               {t.makeVideo}
@@ -147,6 +151,17 @@ export function VideoView({ video, language, folder, onSaveNote }: Props) {
           </DropdownMenu>
         </footer>
       )}
+      <SubtitleDialog
+        open={styling}
+        onOpenChange={setStyling}
+        url={video.url}
+        cues={cues}
+        at={at}
+        onMake={async (style) => {
+          const place = await video.makeVideo(style);
+          if (place) toasts.add({ title: place === "folder" ? t.videoSavedInFolder : t.videoSaved });
+        }}
+      />
       <DeleteDialog
         open={deleting}
         onOpenChange={setDeleting}

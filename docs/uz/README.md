@@ -97,6 +97,9 @@ Keyin kerakli tugmani tanlang:
 | **Eslatma qilib saqlash** | Soʻzlar eslatma boʻladi, unda videoni ochadigan tugma turadi |
 | **Matnni yuklab olish** | Soʻzlar matn yoki subtitr fayli boʻladi |
 
+Subtitrli video yaratishdan oldin SpeakLeaf subtitrlar qanday koʻrinishini soʻraydi. Ularning oʻlchami, rangi va joyini tanlang,
+videongizdan olingan rasmda koʻring va **Video yaratish** tugmasini bosing. Tanlovingiz keyingi video uchun ham eslab qolinadi.
+
 ## Boshqa tabdagi videoning matnini olish
 
 Bu brauzerda koʻrish mumkin, lekin fayli oʻzingizda yoʻq videolar uchun, masalan, YouTube yoki Instagramdagi. Kompyuterdagi

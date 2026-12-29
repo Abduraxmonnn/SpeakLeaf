@@ -78,6 +78,7 @@ test("a folder holds notes, videos and transcripts, and brings back changes made
   await expect.poll(() => files(page), { timeout: 10_000 }).toEqual(["Notes/Trip.md", ...video, "voice-notepad.json"]);
   await page.getByRole("textbox", { name: "Subtitle at 00:02" }).fill("Corrected line.");
   await page.getByRole("button", { name: "Make video with subtitles" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Make video" }).click();
   await expect(page.getByText("saved in your folder")).toBeVisible({ timeout: 30_000 });
   expect(await files(page)).toContain("Videos/talk/subtitle_talk.mp4");
 

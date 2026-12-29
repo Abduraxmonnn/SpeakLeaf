@@ -95,6 +95,9 @@ Then choose what you want:
 | **Save as note** | The words as a note, with a button that opens the video |
 | **Download text** | The words as a text or subtitle file |
 
+Before SpeakLeaf makes the video with subtitles, it asks how they should look. Choose their size, colour and position, see them on a picture
+from your video, and press **Make video**. SpeakLeaf remembers your choice for the next video.
+
 ## Get the words of a video in another tab
 
 This is for a video that you can play in the browser but don't have as a file, for example on YouTube or Instagram. It works

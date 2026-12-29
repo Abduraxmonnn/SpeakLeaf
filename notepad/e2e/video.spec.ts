@@ -15,10 +15,10 @@ async function transcribe(page: Page) {
   await expect(page.getByRole("button", { name: "Make video with subtitles" })).toBeVisible({ timeout: 30_000 });
 }
 
-/** How much of the place for subtitles is white, at a moment of the video (its picture is plain blue). */
-const readVideo = (page: Page, data: string, at: number) =>
+/** How much of a place in the picture is white or yellow, at a moment of the video (its picture is plain blue). */
+const readVideo = (page: Page, data: string, at: number, top = 0.85) =>
   page.evaluate(
-    async ([base64, time]) => {
+    async ([base64, time, top]) => {
       const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
       const video = Object.assign(document.createElement("video"), { muted: true, src: URL.createObjectURL(new Blob([bytes], { type: "video/mp4" })) });
       await new Promise((resolve, reject) => ((video.onloadeddata = resolve), (video.onerror = reject)));
@@ -27,14 +27,16 @@ const readVideo = (page: Page, data: string, at: number) =>
       const { videoWidth: width, videoHeight: height, duration } = video;
       const context = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d")!;
       context.drawImage(video, 0, 0);
-      const { data: pixels } = context.getImageData(width * 0.3, height * 0.85, width * 0.4, height * 0.08);
+      const { data: pixels } = context.getImageData(width * 0.3, height * top, width * 0.4, height * 0.08);
       let white = 0;
+      let yellow = 0;
       for (let i = 0; i < pixels.length; i += 4) {
         if (Math.min(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 120) white++;
+        else if (Math.min(pixels[i]!, pixels[i + 1]!) > 120) yellow++;
       }
-      return { width, height, duration, white: white / (pixels.length / 4) };
+      return { width, height, duration, white: white / (pixels.length / 4), yellow: yellow / (pixels.length / 4) };
     },
-    [data, at] as const,
+    [data, at, top] as const,
   );
 
 test("a video becomes a transcript, a note, and a video with subtitles, without any upload", async ({ page, context }) => {
@@ -55,6 +57,7 @@ test("a video becomes a transcript, a note, and a video with subtitles, without 
 
   const videoFile = page.waitForEvent("download");
   await page.getByRole("button", { name: "Make video with subtitles" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Make video" }).click();
   const saved = await videoFile;
   expect(saved.suggestedFilename()).toBe("subtitle_talk.mp4");
   const data = await readFile(await saved.path());
@@ -88,4 +91,43 @@ test("a file that isn't a video is explained, and cancelling starts over", async
   await page.getByLabel("Video file").setInputFiles(talk);
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("button", { name: "Choose file" })).toBeVisible();
+});
+
+test("subtitles get the chosen size, colour and place, and the choice is remembered", async ({ page }) => {
+  await transcribe(page);
+  const dialog = page.getByRole("dialog");
+  const open = () => page.getByRole("button", { name: "Make video with subtitles" }).click();
+  /** The height of the coloured letters in the preview, and where they start, as parts of the picture. */
+  const letters = () =>
+    dialog.getByRole("img", { name: "How the subtitles will look" }).evaluate((canvas: HTMLCanvasElement) => {
+      const { width, height } = canvas;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, width, height);
+      const rows = Array.from({ length: height }, (_, y) => y).filter((y) => {
+        for (let x = 0; x < width; x++) if (data[(y * width + x) * 4]! > 150) return true;
+        return false;
+      });
+      return { width, first: rows[0]! / height, last: rows.at(-1)! / height };
+    });
+  await open();
+  await expect.poll(async () => (await letters()).width).toBe(320); // the video's own picture
+  expect((await letters()).first).toBeGreaterThan(0.7);
+  await dialog.getByText("Middle", { exact: true }).click();
+  expect((await letters()).first).toBeGreaterThan(0.3);
+  expect((await letters()).last).toBeLessThan(0.7);
+  await dialog.getByText("Top", { exact: true }).click();
+  await dialog.getByText("Yellow", { exact: true }).click();
+  const medium = await letters();
+  await dialog.getByText("Large", { exact: true }).click();
+  const large = await letters();
+  expect(large.first).toBeLessThan(0.2);
+  expect(large.last).toBeGreaterThan(medium.last);
+
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await open();
+  await expect(dialog.getByRole("radio", { name: "Large" })).toBeChecked();
+  const videoFile = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Make video" }).click();
+  const data = (await readFile(await (await videoFile).path())).toString("base64");
+  expect((await readVideo(page, data, 5, 0.08)).yellow).toBeGreaterThan(0.02);
+  expect(await readVideo(page, data, 5)).toMatchObject({ white: 0, yellow: 0 });
 });

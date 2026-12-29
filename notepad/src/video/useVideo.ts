@@ -9,6 +9,7 @@ import { listen, tell } from "../storage/news";
 import type { useFolder } from "../storage/useFolder";
 import { download } from "../ui/download";
 import { type Cue, makeCues, toVtt } from "./cues";
+import type { SubtitleStyle } from "./style";
 
 export type VideoStage = "empty" | "preparing" | "transcribing" | "done";
 
@@ -218,7 +219,7 @@ export function useVideo({ mediaOf, copyPlace }: Pick<ReturnType<typeof useFolde
   );
 
   /** Makes the copy with subtitles. Returns where it was saved, or null if it wasn't. */
-  const makeVideo = useCallback(async (): Promise<"folder" | "file" | null> => {
+  const makeVideo = useCallback(async (style: SubtitleStyle): Promise<"folder" | "file" | null> => {
     if (!media) return null;
     const copyName = `subtitle_${stemOf(name)}.mp4`;
     const job = new AbortController();
@@ -232,7 +233,7 @@ export function useVideo({ mediaOf, copyPlace }: Pick<ReturnType<typeof useFolde
       work.current = job;
       setMaking(0);
       const { addSubtitles } = await import("./media");
-      const video = await addSubtitles(media, cues, saveTo, setMaking, job.signal);
+      const video = await addSubtitles(media, cues, style, saveTo, setMaking, job.signal);
       if (video) download(copyName, video);
       return place ? "folder" : "file";
     } catch (error) {

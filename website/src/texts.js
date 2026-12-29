@@ -35,7 +35,7 @@ export const TEXTS = {
       text: "Choose a video or an audio file. You get every sentence with its time, ready to correct, save or download.",
       points: [
         "Works with video and audio files",
-        "Makes a copy of the video with subtitles",
+        "Makes a copy of the video with subtitles in the size, colour and place you choose",
         "Saves the words as a note or a subtitle file",
       ],
       alt: "A video that is playing, with its sentences and their times below",
@@ -158,7 +158,7 @@ export const TEXTS = {
       text: "Video yoki audio fayl tanlang. Har bir gapni vaqti bilan olasiz, uni tuzatish, saqlash yoki yuklab olish mumkin.",
       points: [
         "Video va audio fayllar bilan ishlaydi",
-        "Videoning subtitrli nusxasini yaratadi",
+        "Siz tanlagan oʻlcham, rang va joydagi subtitrlar bilan video nusxasini yaratadi",
         "Soʻzlarni eslatma yoki subtitr fayli qilib saqlaydi",
       ],
       alt: "Ijro etilayotgan video, ostida gaplar va ularning vaqti",
@@ -284,7 +284,7 @@ export const TEXTS = {
       text: "Выберите видео или аудиофайл. Вы получите каждую фразу с её временем: её можно исправить, сохранить или скачать.",
       points: [
         "Работает с видео и аудиофайлами",
-        "Создаёт копию видео с субтитрами",
+        "Создаёт копию видео с субтитрами: размер, цвет и место выбираете вы",
         "Сохраняет слова как заметку или файл субтитров",
       ],
       alt: "Видео воспроизводится, под ним фразы и их время",

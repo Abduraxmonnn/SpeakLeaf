@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Word } from "../src/speech/protocol";
 import { type Cue, clock, makeCues, toSrt, toText, toVtt, wrapText } from "../src/video/cues";
+import { DEFAULT_STYLE, styleFrom } from "../src/video/style";
 import { Resampler, stretchesOf } from "../src/video/sound";
 
 /** Words of 0.3 s, one after another. */
@@ -70,4 +71,10 @@ it("finds the holes in a sound track", () => {
     { start: 2, length: 1.5 },
     { start: 5, length: 1 },
   ]);
+});
+
+it("reads the stored look of the subtitles, and ignores what it doesn't know", () => {
+  expect(styleFrom("")).toEqual(DEFAULT_STYLE);
+  expect(styleFrom("null")).toEqual(DEFAULT_STYLE);
+  expect(styleFrom('{"size":"large","color":"toString","place":"side"}')).toEqual({ ...DEFAULT_STYLE, size: "large" });
 });

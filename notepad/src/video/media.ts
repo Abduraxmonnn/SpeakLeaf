@@ -15,8 +15,9 @@ import {
   StreamTarget,
 } from "mediabunny";
 import { texts } from "../i18n";
-import { type Cue, wrapText } from "./cues";
+import type { Cue } from "./cues";
 import { Resampler, type Stretch, stretchesOf } from "./sound";
+import { drawSubtitle, type SubtitleStyle } from "./style";
 
 const RATE = 16_000;
 const PIECE = 10 * RATE;
@@ -116,28 +117,6 @@ export async function openMedia(file: Blob): Promise<OpenedMedia> {
   }
 }
 
-type Canvas2D = OffscreenCanvasRenderingContext2D;
-
-function drawSubtitle(context: Canvas2D, text: string) {
-  const { width, height } = context.canvas;
-  const size = Math.max(12, Math.round(Math.min(width, height) * 0.05));
-  const lineHeight = Math.round(size * 1.35);
-  const padding = Math.round(size * 0.4);
-  context.font = `600 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  const lines = wrapText(text, (line) => context.measureText(line).width <= width * 0.88);
-  const boxWidth = Math.max(...lines.map((line) => context.measureText(line).width)) + padding * 2;
-  const boxHeight = lines.length * lineHeight + padding;
-  const top = height - Math.round(height * 0.05) - boxHeight;
-  context.fillStyle = "rgb(0 0 0 / 70%)";
-  context.beginPath();
-  context.roundRect((width - boxWidth) / 2, top, boxWidth, boxHeight, size * 0.25);
-  context.fill();
-  context.fillStyle = "#fff";
-  lines.forEach((line, i) => context.fillText(line, width / 2, top + padding / 2 + lineHeight * (i + 0.5)));
-}
-
 /**
  * Makes an MP4 copy of the video with the subtitles drawn on the picture. It goes straight to `saveTo` when the browser
  * can write to a chosen file; otherwise the finished video is returned.
@@ -145,6 +124,7 @@ function drawSubtitle(context: Canvas2D, text: string) {
 export async function addSubtitles(
   file: Blob,
   cues: Cue[],
+  style: SubtitleStyle,
   saveTo: FileSystemFileHandle | null,
   onProgress: (fraction: number) => void,
   signal: AbortSignal,
@@ -185,7 +165,7 @@ export async function addSubtitles(
           const cue = shown[next];
           if (!cue || cue.start > sample.timestamp) return sample;
           sample.draw(context, 0, 0, width, height);
-          drawSubtitle(context, cue.text);
+          drawSubtitle(context, cue.text, style);
           return context.canvas;
         },
       },
