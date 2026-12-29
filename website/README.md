@@ -17,6 +17,7 @@ While you work on this page, its button opens `http://localhost:5173`, so start 
 - `src/texts.js`: all texts and questions in English, Uzbek and Russian. Keep the languages the same as in the notepad.
 - `src/Sheet.jsx`: the leaf of paper on which speech turns into words
 - `src/Ways.jsx`: the four ways to start a note, each beside a card that shows it
+- `src/Calendar.jsx`: the calendar, with sample notes inside its days
 
 The page follows the visitor's light or dark setting.
 

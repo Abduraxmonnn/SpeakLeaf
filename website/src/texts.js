@@ -20,7 +20,7 @@ export const TEXTS = {
       text: "Press the microphone and speak. SpeakLeaf writes along while you talk, and the recording becomes a note when you stop.",
       points: [
         "Uzbek, Russian and English",
-        "Correct a word while you are still speaking",
+        "Pause, correct the text and go on in the same note",
         "Your voice becomes text and is not kept",
       ],
       alt: "A recording in progress: sound bars, the words heard so far and what happens next",
@@ -78,6 +78,18 @@ export const TEXTS = {
         list: ["Milk and bread", "Fruit for the road"],
       },
     },
+    calendar: {
+      title: "Find a note by its day",
+      text: "The calendar shows a whole month with your notes inside the days. Click a day to read more about everything you made on it.",
+      points: [
+        "Each kind of note has its own colour",
+        "Videos, recordings, tab notes and text notes also have their own lists",
+        "Deleted notes stay in the trash for 30 days",
+      ],
+      kinds: ["Videos", "Recordings", "Tab notes", "Text notes"],
+      weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      alt: "A calendar month with notes, recordings and videos inside its days",
+    },
     keepTitle: "What you say stays with you",
     privateTitle: "Your voice is not sent",
     privateText: "Your voice and videos become text on your own device. SpeakLeaf has no server to send them to.",
@@ -117,7 +129,7 @@ export const TEXTS = {
       },
       {
         question: "Can I find what I wrote on a certain day?",
-        answer: "Yes. Open Calendar in the notepad's menu and choose the day. You see its notes, recordings and videos in the order you made them.",
+        answer: "Yes. Open Calendar in the notepad's menu. It shows a whole month with your notes, recordings and videos inside the days. Click a day to read more about them.",
       },
       {
         question: "Can I get a deleted note back?",
@@ -151,7 +163,7 @@ export const TEXTS = {
       text: "Mikrofonni bosing va gapiring. SpeakLeaf siz gapirayotganda yozib boradi, toʻxtatganingizda esa yozuv eslatmaga aylanadi.",
       points: [
         "Oʻzbek, rus va ingliz tillari",
-        "Gapirib turib ham soʻzni tuzatish mumkin",
+        "Pauza qilib, matnni tuzatib, shu eslatmada davom etish mumkin",
         "Ovozingiz matnga aylanadi va saqlanmaydi",
       ],
       alt: "Davom etayotgan yozuv: ovoz chiziqlari, hozirgacha eshitilgan soʻzlar va keyingi qadam",
@@ -212,6 +224,18 @@ export const TEXTS = {
         list: ["Non va sut", "Yoʻlga meva"],
       },
     },
+    calendar: {
+      title: "Eslatmani kuni boʻyicha toping",
+      text: "Taqvim butun oyni koʻrsatadi, eslatmalaringiz kunlar ichida turadi. Oʻsha kungi hamma yozuvlarni batafsil koʻrish uchun kunni bosing.",
+      points: [
+        "Har bir turning oʻz rangi bor",
+        "Videolar, ovozli yozuvlar, tab yozuvlari va matnlarning alohida roʻyxatlari ham bor",
+        "Oʻchirilgan eslatmalar savatda 30 kun turadi",
+      ],
+      kinds: ["Videolar", "Ovozli yozuvlar", "Tab yozuvlari", "Matnlar"],
+      weekdays: ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
+      alt: "Bir oylik taqvim, kunlari ichida eslatmalar, ovozli yozuvlar va videolar",
+    },
     keepTitle: "Aytganlaringiz oʻzingizda qoladi",
     privateTitle: "Ovozingiz hech qayerga yuborilmaydi",
     privateText: "Ovozingiz va videolaringiz oʻz qurilmangizda matnga aylanadi. SpeakLeafda ularni yuboradigan server yoʻq.",
@@ -251,7 +275,7 @@ export const TEXTS = {
       },
       {
         question: "Maʼlum bir kuni yozganlarimni topsa boʻladimi?",
-        answer: "Ha. Bloknot menyusida “Taqvim” ni ochib, kunni tanlang. Oʻsha kungi eslatmalar, ovozli yozuvlar va videolar tartib bilan chiqadi.",
+        answer: "Ha. Bloknot menyusida “Taqvim” ni oching. U butun oyni koʻrsatadi, eslatmalar, ovozli yozuvlar va videolar kunlar ichida turadi. Batafsil koʻrish uchun kunni bosing.",
       },
       {
         question: "Oʻchirilgan eslatmani qaytarsa boʻladimi?",
@@ -285,7 +309,7 @@ export const TEXTS = {
       text: "Нажмите на микрофон и говорите. SpeakLeaf записывает слова по ходу речи, а когда вы остановитесь, запись станет заметкой.",
       points: [
         "Узбекский, русский и английский",
-        "Слово можно исправить, пока вы говорите",
+        "Можно сделать паузу, исправить текст и продолжить ту же заметку",
         "Голос превращается в текст и не сохраняется",
       ],
       alt: "Идёт запись: полоски звука, уже услышанные слова и следующий шаг",
@@ -343,6 +367,18 @@ export const TEXTS = {
         list: ["Хлеб и молоко", "Фрукты в дорогу"],
       },
     },
+    calendar: {
+      title: "Найдите заметку по дню",
+      text: "Календарь показывает целый месяц с заметками внутри дней. Нажмите на день, чтобы подробнее увидеть всё, что вы сделали за этот день.",
+      points: [
+        "У каждого вида заметок свой цвет",
+        "У видео, записей голоса, заметок из вкладок и текстов есть и отдельные списки",
+        "Удалённые заметки хранятся в корзине 30 дней",
+      ],
+      kinds: ["Видео", "Записи голоса", "Из вкладок", "Тексты"],
+      weekdays: ["пн", "вт", "ср", "чт", "пт", "сб", "вс"],
+      alt: "Календарь на месяц с заметками, записями голоса и видео внутри дней",
+    },
     keepTitle: "Сказанное остаётся у вас",
     privateTitle: "Голос никуда не отправляется",
     privateText: "Голос и видео превращаются в текст на вашем устройстве. У SpeakLeaf нет сервера, куда их можно отправить.",
@@ -382,7 +418,7 @@ export const TEXTS = {
       },
       {
         question: "Можно ли найти записи за определённый день?",
-        answer: "Да. Откройте «Календарь» в меню блокнота и выберите день. Вы увидите заметки, записи голоса и видео в том порядке, в котором вы их сделали.",
+        answer: "Да. Откройте «Календарь» в меню блокнота. В нём виден целый месяц с заметками, записями голоса и видео внутри дней. Нажмите на день, чтобы узнать о них подробнее.",
       },
       {
         question: "Можно ли вернуть удалённую заметку?",

@@ -1,6 +1,7 @@
 import { ArrowDown01Icon, CloudOffIcon, Folder01Icon, GithubIcon, NoteEditIcon, SquareLock01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Analytics } from "@vercel/analytics/react";
+import { Calendar } from "./Calendar.jsx";
 import { NOTEPAD_URL, SOURCE_URL } from "./config.js";
 import { Sheet } from "./Sheet.jsx";
 import { LANGUAGES, TEXTS } from "./texts.js";
@@ -71,6 +72,8 @@ export function App() {
         </section>
 
         <Ways t={t} />
+
+        <Calendar t={t} language={language} />
 
         <section className="keep wide" aria-labelledby="keep">
           <h2 id="keep">{t.keepTitle}</h2>

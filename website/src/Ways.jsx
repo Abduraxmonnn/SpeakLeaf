@@ -140,19 +140,22 @@ function TextCard({ t }) {
           <hr />
           <p className="list-title">{listTitle}</p>
           <ul>
-            {list.map((item) => (
-              <li key={item}>{item}</li>
+            {list.map((item, i) => (
+              <li key={item} className={i === 0 ? "done" : undefined}>
+                <span>{i === 0 && <Icon icon={Tick02Icon} size={14} />}</span>
+                {item}
+              </li>
             ))}
           </ul>
         </div>
-        <pre aria-hidden={!editing}>{[`# ${title}`, "", ...lines.flatMap((line) => [line, ""]), `## ${listTitle}`, ...list.map((item) => `- ${item}`)].join("\n")}</pre>
+        <pre aria-hidden={!editing}>{[`# ${title}`, "", ...lines.flatMap((line) => [line, ""]), `## ${listTitle}`, ...list.map((item, i) => `- [${i === 0 ? "x" : " "}] ${item}`)].join("\n")}</pre>
       </div>
     </div>
   );
 }
 
 const WAYS = [
-  { id: "record", icon: Mic01Icon, points: [Globe02Icon, PencilEdit02Icon, MicOff01Icon], Card: RecordCard },
+  { id: "record", icon: Mic01Icon, points: [Globe02Icon, PauseIcon, MicOff01Icon], Card: RecordCard },
   { id: "upload", icon: Upload04Icon, points: [VideoReplayIcon, SubtitleIcon, Note01Icon], Card: UploadCard },
   { id: "listen", icon: BrowserIcon, points: [PictureInPictureOnIcon, PencilEdit02Icon, Link01Icon], Card: ListenCard },
   { id: "text", icon: TextFontIcon, points: [HeadingIcon, ViewIcon, FileDownloadIcon], Card: TextCard },
