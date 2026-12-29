@@ -2,10 +2,10 @@ import { Badge } from "@cloudflare/kumo/components/badge";
 import { Button } from "@cloudflare/kumo/components/button";
 import { InputGroup } from "@cloudflare/kumo/components/input-group";
 import { Sidebar, useSidebar } from "@cloudflare/kumo/components/sidebar";
-import { Text } from "@cloudflare/kumo/components/text";
 import {
   ArrowLeftIcon,
   BrowserIcon,
+  CardsThreeIcon,
   FilmStripIcon,
   GearSixIcon,
   GithubLogoIcon,
@@ -13,7 +13,6 @@ import {
   MagnifyingGlassIcon,
   MicrophoneIcon,
   MoonIcon,
-  NotebookIcon,
   NoteIcon,
   PlusIcon,
   PushPinIcon,
@@ -59,7 +58,7 @@ const RecordedIcon = ({ className }: { className?: string }) => <MicrophoneIcon 
 
 /** The lists in the menu: everything, and one for each way to start a note. */
 const LISTS = [
-  { id: "notes", icon: NotebookIcon, name: "allNotes", way: undefined },
+  { id: "notes", icon: CardsThreeIcon, name: "allNotes", way: undefined },
   { id: "videos", icon: FilmStripIcon, name: "videos", way: "upload" },
   { id: "recordings", icon: MicrophoneIcon, name: "recordings", way: "record" },
   { id: "tab", icon: BrowserIcon, name: "tabNotes", way: "listen" },
@@ -145,11 +144,20 @@ export function NotesSidebar({ notes, videos, shown, dark, onOpen, onNew, onOpen
         </Sidebar.SlidingView>
 
         <Sidebar.SlidingView value="list">
-          <div className="flex shrink-0 items-center gap-1 px-3.5 pt-3">
-            <Button ref={back} variant="ghost" shape="square" icon={ArrowLeftIcon} aria-label={t.back} title={t.back} onClick={() => show("menu")} />
-            <Text bold as="h2">
+          <div className="shrink-0 px-3 pt-3">
+            <h2 className="sr-only">{t[name]}</h2>
+            {/* The whole row goes back, not only the arrow. */}
+            <Button
+              ref={back}
+              variant="ghost"
+              className="h-10 w-full justify-start gap-3 rounded-xl px-3 text-base font-semibold"
+              icon={<ArrowLeftIcon size={20} />}
+              aria-label={`${t.back}: ${t[name]}`}
+              title={t.back}
+              onClick={() => show("menu")}
+            >
               {t[name]}
-            </Text>
+            </Button>
           </div>
           <Sidebar.Content>
             <Button

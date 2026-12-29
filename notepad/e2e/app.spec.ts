@@ -237,6 +237,13 @@ test("the sidebar turns into the list of notes and back, also with the keyboard"
   await expect(page.getByRole("button", { name: "All notes 1" })).toBeFocused();
   await page.getByRole("button", { name: "Videos 0" }).click();
   await expect(page.getByText("Videos that you turn into text appear here.")).toBeVisible();
+  // The whole row goes back, also far from the arrow.
+  const back = page.getByRole("button", { name: "Back" });
+  const row = (await back.boundingBox())!;
+  const newNote = (await page.getByRole("button", { name: "Upload video" }).boundingBox())!;
+  expect(row.width).toBeGreaterThanOrEqual(newNote.width - 1);
+  await back.click({ position: { x: row.width - 5, y: row.height / 2 } });
+  await expect(page.getByRole("button", { name: "All notes 1" })).toBeVisible();
 });
 
 test("typed text is a note from the first letter, and deleting the last note starts a new one", async ({ page }) => {
