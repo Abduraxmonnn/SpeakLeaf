@@ -28,12 +28,14 @@ TinyASR version and are checked before use (`scripts/fetch-speech-files.mjs`).
 ## Where things are
 
 - `src/speech`: TinyASR, the microphone, the sound of another tab (`tab.ts`), and placing spoken words in the note
-- `src/notes`: saving, searching, formatting (Markdown) and exporting notes, and the trash
-- `src/video`: reading videos, making subtitles, and drawing them on the picture
+- `src/notes`: saving, searching, formatting (Markdown) and exporting notes, the trash (`useTrash.ts`),
+  and which notes belong to which day of the calendar (`journal.ts`)
+- `src/video`: reading videos, making subtitles, and drawing them on the picture in the chosen size, colour and place (`style.ts`)
 - `src/storage`: this browser's storage, the folder, and export and import
 - `src/i18n`: the languages of the site and all its texts
 - `src/ui`, `src/App.tsx`: the page, built with [Kumo](https://kumo-ui.com). `TranscriptWindow.tsx` is the small window
-  on top while a tab is listened to (Document Picture-in-Picture)
+  on top while a tab is listened to (Document Picture-in-Picture),
+  and `CalendarView.tsx` is the month with the notes inside its days
 - `public/sw.js`: offline use
 
 ## Putting it online
@@ -57,6 +59,16 @@ they belong to the address and not to the folder.
 
 These are the languages of the buttons and messages. The languages that can be spoken are in `src/speech/files.ts`, and
 depend on TinyASR.
+
+## The browser's storage
+
+`src/storage/database.ts` keeps everything in IndexedDB. To add a store, raise the version there and add a step to `upgrade`,
+so that notes from older versions stay. A browser that has opened a newer version can't open an older one.
+
+A deleted note moves to the `trash` store and is erased after 30 days, the next time SpeakLeaf is open. The trash is not in the
+folder or the export. If another device deletes a note from the folder, the note goes to the trash here too. Deleted videos are gone at once.
+
+The look of the subtitles and whether the sidebar's lists are collapsed are remembered in `localStorage` (`src/ui/settings.ts`).
 
 ## The folder and the export file
 
