@@ -154,6 +154,12 @@ test("on a phone the list of notes slides in and closes after a choice", async (
 test("the source code can be found from the site", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Source code" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
+  await page.getByRole("button", { name: "Settings" }).click();
+  const about = page.getByRole("region", { name: "About SpeakLeaf" });
+  await expect(about.getByRole("link", { name: "Abduraxmonnn/SpeakLeaf" })).toHaveAttribute("href", "https://github.com/Abduraxmonnn/SpeakLeaf");
+  await expect(about.getByRole("link", { name: "@Abduraxmonnn" })).toHaveAttribute("href", "https://github.com/Abduraxmonnn");
+  await expect(about.getByText("Made with love")).toBeVisible();
+  await expect(about.getByRole("link", { name: "Star on GitHub" })).toHaveAttribute("href", "https://github.com/Abduraxmonnn/SpeakLeaf");
 });
 
 test("the sidebar can be hidden, and stays hidden after a reload", async ({ page }) => {

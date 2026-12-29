@@ -1,13 +1,15 @@
 import { Banner } from "@cloudflare/kumo/components/banner";
-import { Button } from "@cloudflare/kumo/components/button";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
 import { Dialog } from "@cloudflare/kumo/components/dialog";
+import { Link } from "@cloudflare/kumo/components/link";
 import { Meter } from "@cloudflare/kumo/components/meter";
 import { Text } from "@cloudflare/kumo/components/text";
-import { DownloadSimpleIcon, FolderOpenIcon, UploadSimpleIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon, FolderOpenIcon, HeartIcon, StarIcon, UploadSimpleIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { useRef } from "react";
 import { useTexts } from "../i18n";
 import type { useBackup } from "../storage/useBackup";
 import type { useFolder } from "../storage/useFolder";
+import { CONTRIBUTOR, SOURCE_CODE } from "./links";
 import { SiteLanguageMenu } from "./SiteLanguageMenu";
 
 interface Props {
@@ -19,7 +21,7 @@ interface Props {
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-/** The language of the site, where everything is kept, and how to move it to another device. */
+/** The language of the site, where everything is kept, how to move it to another device, and who makes it. */
 export function SettingsDialog({ open, onOpenChange, folder, backup }: Props) {
   const t = useTexts();
   const picker = useRef<HTMLInputElement>(null);
@@ -138,6 +140,40 @@ export function SettingsDialog({ open, onOpenChange, folder, backup }: Props) {
               event.target.value = "";
             }}
           />
+        </section>
+
+        <hr className="my-5 border-kumo-line" />
+
+        <section aria-label={t.about} className="flex flex-col gap-3">
+          <Text bold as="h2">
+            {t.about}
+          </Text>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt className="text-kumo-subtle">{t.sourceCode}</dt>
+            <dd className="min-w-0">
+              <Link href={SOURCE_CODE} target="_blank" rel="noreferrer">
+                {SOURCE_CODE.replace("https://github.com/", "")}
+              </Link>
+              <span className="block text-kumo-subtle">{t.openSource}</span>
+            </dd>
+            <dt className="text-kumo-subtle">{t.contributor}</dt>
+            <dd className="min-w-0">
+              {CONTRIBUTOR.name}{" "}
+              <Link href={`https://github.com/${CONTRIBUTOR.account}`} target="_blank" rel="noreferrer">
+                @{CONTRIBUTOR.account}
+              </Link>
+            </dd>
+          </dl>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-kumo-tint p-4">
+            <p className="min-w-0 flex-1 basis-60 text-sm">{t.starRequest}</p>
+            <LinkButton variant="secondary" href={SOURCE_CODE} target="_blank" rel="noreferrer" icon={<StarIcon weight="fill" className="text-kumo-warning" />}>
+              {t.starOnGithub}
+            </LinkButton>
+          </div>
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-sm text-kumo-subtle">
+            {t.madeWithLove}
+            <HeartIcon weight="fill" aria-hidden className="text-kumo-danger" />
+          </p>
         </section>
       </Dialog>
     </Dialog.Root>

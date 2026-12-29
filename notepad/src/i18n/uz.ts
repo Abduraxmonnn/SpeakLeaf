@@ -213,4 +213,11 @@ export const uz: Texts = {
   exportUnreadable: "Bu faylni ochib boʻlmadi. SpeakLeafdan eksport qilingan .zip faylni tanlang.",
   notAnExport: "Bu SpeakLeaf eksporti emas. SpeakLeafdan eksport qilingan .zip faylni tanlang.",
   exportTooNew: "Bu eksport SpeakLeafning yangiroq versiyasida yaratilgan. Avval bu yerdagi SpeakLeafni yangilang.",
+
+  about: "SpeakLeaf haqida",
+  openSource: "Bepul va ochiq kodli",
+  contributor: "Muallif",
+  starRequest: "SpeakLeaf sizga foydali boʻlsa, iltimos, GitHubda unga yulduzcha qoʻying. Bu boshqalarga ham uni topishga yordam beradi. Rahmat!",
+  starOnGithub: "GitHubda yulduzcha qoʻyish",
+  madeWithLove: "Mehr bilan yaratilgan",
 };

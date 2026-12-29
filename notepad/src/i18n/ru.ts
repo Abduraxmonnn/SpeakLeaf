@@ -212,4 +212,11 @@ export const ru: Texts = {
   exportUnreadable: "Не удалось открыть этот файл. Выберите файл .zip, который вы экспортировали из SpeakLeaf.",
   notAnExport: "Это не экспорт SpeakLeaf. Выберите файл .zip, который вы экспортировали из SpeakLeaf.",
   exportTooNew: "Этот экспорт создан более новой версией SpeakLeaf. Сначала обновите SpeakLeaf здесь.",
+
+  about: "О SpeakLeaf",
+  openSource: "Бесплатно, с открытым кодом",
+  contributor: "Участник проекта",
+  starRequest: "Если SpeakLeaf вам полезен, поставьте ему, пожалуйста, звезду на GitHub. Так его смогут найти и другие. Спасибо!",
+  starOnGithub: "Поставить звезду на GitHub",
+  madeWithLove: "Сделано с любовью",
 };

@@ -28,6 +28,7 @@ import { isBlank, kindOf, nameOf, searchNotes, sortNotes } from "../notes/notes"
 import { canListenToTab } from "../speech/tab";
 import type { Note, Video } from "../storage/database";
 import type { useFolder } from "../storage/useFolder";
+import { SOURCE_CODE } from "./links";
 import { Logo } from "./Logo";
 import type { Way } from "./NewNote";
 import { useSetting } from "./settings";
@@ -47,9 +48,6 @@ interface Props {
   onSettings: () => void;
   onToggleDark: () => void;
 }
-
-// TinyASR's licence (GPL) asks that people who use the site can find its source code.
-const SOURCE_CODE = "https://github.com/Abduraxmonnn/SpeakLeaf";
 
 // Filled, so that it stands out among the notes.
 const FromVideoIcon = ({ className }: { className?: string }) => <VideoCameraIcon weight="fill" className={className} />;

@@ -221,6 +221,14 @@ export const en = {
   exportUnreadable: "This file can't be opened. Choose the .zip file that you exported from SpeakLeaf.",
   notAnExport: "This is not an export of SpeakLeaf. Choose the .zip file that you exported from SpeakLeaf.",
   exportTooNew: "This export was made by a newer version of SpeakLeaf. Update this one first.",
+
+  // About
+  about: "About SpeakLeaf",
+  openSource: "Free and open source",
+  contributor: "Contributor",
+  starRequest: "If SpeakLeaf is useful to you, please consider giving it a star on GitHub. It helps other people find it. Thank you!",
+  starOnGithub: "Star on GitHub",
+  madeWithLove: "Made with love",
 };
 
 /** Every language has all of these; TypeScript reports a missing one. */
