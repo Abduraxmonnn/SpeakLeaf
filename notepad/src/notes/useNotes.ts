@@ -107,8 +107,10 @@ export function useNotes() {
   /** Opens a new note, or the empty one that is already there, and returns its id. */
   const add = useCallback(
     (content: Partial<Pick<Note, "title" | "body" | "videoId" | "recorded" | "link">> = {}) => {
-      const note = latest.current.find(isBlank) ?? createNote();
-      if (!latest.current.includes(note)) replace([note, ...latest.current]);
+      // The empty one may have waited here since yesterday, but the note begins now.
+      const { createdAt, updatedAt, ...fresh } = createNote();
+      const note = { ...(latest.current.find(isBlank) ?? fresh), createdAt, updatedAt };
+      replace([note, ...latest.current.filter((n) => n.id !== note.id)]);
       setOpenId(note.id);
       if (content.title || content.body) change(note.id, content);
       return note.id;

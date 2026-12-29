@@ -5,6 +5,7 @@ import { Sidebar, useSidebar } from "@cloudflare/kumo/components/sidebar";
 import {
   ArrowLeftIcon,
   BrowserIcon,
+  CalendarDotsIcon,
   CardsThreeIcon,
   FilmStripIcon,
   GearSixIcon,
@@ -13,14 +14,12 @@ import {
   MagnifyingGlassIcon,
   MicrophoneIcon,
   MoonIcon,
-  NoteIcon,
   PlusIcon,
   PushPinIcon,
   SunIcon,
   TextTIcon,
   TrashIcon,
   UploadSimpleIcon,
-  VideoCameraIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -33,6 +32,7 @@ import { DeleteDialog } from "./DeleteDialog";
 import { SOURCE_CODE } from "./links";
 import { Logo } from "./Logo";
 import type { Way } from "./NewNote";
+import { iconOf, sourceOf } from "./noteIcons";
 import { useSetting } from "./settings";
 
 interface Props {
@@ -40,25 +40,21 @@ interface Props {
   videos: Video[];
   /** The deleted notes, newest first. */
   trashed: TrashedNote[];
-  /** The note, the saved video or the deleted note on the page, if there is one. */
-  shown: { note?: string; video?: string; trashed?: string };
+  /** The note, the saved video or the deleted note on the page, if there is one, or the calendar. */
+  shown: { note?: string; video?: string; trashed?: string; calendar?: boolean };
   dark: boolean;
   onOpen: (id: string) => void;
   /** Starts a note, in the way that was used last unless another is given. */
   onNew: (way?: Way) => void;
   onOpenVideo: (video: Video) => void;
   onUpload: () => void;
+  onCalendar: () => void;
   onOpenTrashed: (id: string) => void;
   onEmptyTrash: () => void;
   folder: Pick<ReturnType<typeof useFolder>, "status" | "reconnect">;
   onSettings: () => void;
   onToggleDark: () => void;
 }
-
-// Filled, so that it stands out among the notes.
-const FromVideoIcon = ({ className }: { className?: string }) => <VideoCameraIcon weight="fill" className={className} />;
-const FromTabIcon = ({ className }: { className?: string }) => <BrowserIcon weight="fill" className={className} />;
-const RecordedIcon = ({ className }: { className?: string }) => <MicrophoneIcon weight="fill" className={className} />;
 
 /** The lists in the menu: everything, and one for each way to start a note. */
 const LISTS = [
@@ -72,7 +68,7 @@ const TRASH = { id: "trash", icon: TrashIcon, name: "trash", way: undefined } as
 type List = (typeof LISTS)[number]["id"] | "trash";
 
 /** The main menu. Each of its rows turns it into that list. */
-export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNew, onOpenVideo, onUpload, onOpenTrashed, onEmptyTrash, folder, onSettings, onToggleDark }: Props) {
+export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNew, onOpenVideo, onUpload, onCalendar, onOpenTrashed, onEmptyTrash, folder, onSettings, onToggleDark }: Props) {
   const t = useTexts();
   const [view, setView] = useState<"menu" | "list">("menu");
   const [list, setList] = useState<List>("notes");
@@ -145,6 +141,9 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
                   {t[name]}
                 </MenuRow>
               ))}
+              <MenuRow icon={CalendarDotsIcon} active={Boolean(shown.calendar)} apart onClick={choose(onCalendar)}>
+                {t.calendar}
+              </MenuRow>
             </Sidebar.Menu>
           </Sidebar.Content>
         </Sidebar.SlidingView>
@@ -209,12 +208,12 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
                 <Sidebar.MenuItem key={note.id}>
                   <Sidebar.MenuButton
                     active={note.id === (list === "trash" ? shown.trashed : shown.note)}
-                    icon={note.videoId ? FromVideoIcon : note.recorded === "tab" ? FromTabIcon : note.recorded ? RecordedIcon : note.pinned ? PushPinIcon : NoteIcon}
+                    icon={iconOf(note)}
                     onClick={choose(() => (list === "trash" ? onOpenTrashed : onOpen)(note.id))}
                   >
                     {nameOf(note, list === "trash" ? t.untitled : t.newNote)}
-                    {(note.videoId || note.recorded) && <span className="sr-only">{note.videoId ? t.fromVideo : note.recorded === "tab" ? t.fromTab : t.recorded}</span>}
-                    {(note.videoId || note.recorded) && note.pinned && <PushPinIcon size={14} aria-hidden className="shrink-0 text-kumo-subtle" />}
+                    {sourceOf(note, t) && <span className="sr-only">{sourceOf(note, t)}</span>}
+                    {sourceOf(note, t) && note.pinned && <PushPinIcon size={14} aria-hidden className="shrink-0 text-kumo-subtle" />}
                   </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
               ))}
@@ -271,16 +270,18 @@ interface MenuRowProps {
   ref?: React.Ref<HTMLButtonElement>;
   icon: Icon;
   active: boolean;
-  count: number;
+  count?: number;
   /** Stands out from the other rows. */
-  main: boolean;
+  main?: boolean;
+  /** Has some space above it. */
+  apart?: boolean;
   onClick: () => void;
   children: string;
 }
 
-function MenuRow({ ref, icon: Icon, active, count, main, onClick, children }: MenuRowProps) {
+function MenuRow({ ref, icon: Icon, active, count, main = false, apart = false, onClick, children }: MenuRowProps) {
   return (
-    <Sidebar.MenuItem className={main ? "mb-3" : undefined}>
+    <Sidebar.MenuItem className={main ? "mb-3" : apart ? "mt-3" : undefined}>
       <Sidebar.MenuButton
         ref={ref}
         active={active}
@@ -294,7 +295,7 @@ function MenuRow({ ref, icon: Icon, active, count, main, onClick, children }: Me
             {count}
           </Badge>
         ) : (
-          <span className="ml-auto text-sm tabular-nums text-kumo-subtle">{count}</span>
+          count !== undefined && <span className="ml-auto text-sm tabular-nums text-kumo-subtle">{count}</span>
         )}
       </Sidebar.MenuButton>
     </Sidebar.MenuItem>

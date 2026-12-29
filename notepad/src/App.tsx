@@ -9,6 +9,7 @@ import { CopyIcon, ExportIcon, PushPinIcon, PushPinSlashIcon, TrashIcon, VideoCa
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTexts } from "./i18n";
 import { exportNote, isBlank, nameOf } from "./notes/notes";
+import { dayOf } from "./notes/journal";
 import { useNotes } from "./notes/useNotes";
 import { useTrash } from "./notes/useTrash";
 import { LANGUAGES } from "./speech/files";
@@ -16,6 +17,7 @@ import { type Source, useDictation } from "./speech/useDictation";
 import { useBackup } from "./storage/useBackup";
 import type { Video } from "./storage/database";
 import { useFolder } from "./storage/useFolder";
+import { CalendarView } from "./ui/CalendarView";
 import { DeleteDialog } from "./ui/DeleteDialog";
 import { FormatBar } from "./ui/FormatBar";
 import { MarkdownView } from "./ui/MarkdownView";
@@ -95,7 +97,8 @@ export function App() {
       }),
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [page, setPage] = useState<"new" | "notes" | "video" | "trash" | null>(null);
+  const [page, setPage] = useState<"new" | "notes" | "video" | "trash" | "calendar" | null>(null);
+  const [day, setDay] = useState(() => dayOf(Date.now())); // the day that the calendar shows
   const [trashedId, setTrashedId] = useState(""); // the deleted note on the page
   const [chosenWay, setWay] = useSetting("newNote", "record");
   const way = WAYS.find((w) => w === chosenWay) ?? "record";
@@ -243,6 +246,10 @@ export function App() {
       });
     });
 
+  const showNote = (id: string) => {
+    setPage("notes");
+    if (id !== open.id || paused) afterSpeech(() => openNote(id));
+  };
   const eraseNotes = (ids: string[]) => void erase(ids).catch(() => toasts.add({ title: t.notErased, variant: "error" }));
 
   return (
@@ -252,15 +259,13 @@ export function App() {
         notes={notes}
         videos={video.saved}
         trashed={trashed}
-        shown={page === "notes" ? { note: open.id } : page === "video" ? { video: video.id } : page === "trash" ? { trashed: trashedId } : {}}
+        shown={page === "notes" ? { note: open.id } : page === "video" ? { video: video.id } : page === "trash" ? { trashed: trashedId } : { calendar: page === "calendar" }}
         dark={mode === "dark"}
-        onOpen={(id) => {
-          setPage("notes");
-          if (id !== open.id || paused) afterSpeech(() => openNote(id));
-        }}
+        onOpen={showNote}
         onNew={(next) => afterSpeech(() => startNew(next))}
         onOpenVideo={(saved) => afterSpeech(() => openVideo(saved))}
         onUpload={() => afterSpeech(() => startNew("upload"))}
+        onCalendar={() => afterSpeech(() => setPage("calendar"))}
         onOpenTrashed={(id) =>
           afterSpeech(() => {
             setTrashedId(id);
@@ -329,6 +334,9 @@ export function App() {
             });
           }}
         />
+      )}
+      {page === "calendar" && (
+        <CalendarView notes={notes} videos={video.saved} day={day} onDay={setDay} onOpen={showNote} onOpenVideo={openVideo} folder={folder} />
       )}
       {page === "trash" && thrown && (
         <TrashView

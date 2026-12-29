@@ -446,3 +446,46 @@ test("a checklist is ticked in the text and in the preview", async ({ page }) =>
   await page.getByRole("button", { name: "Done" }).click();
   await expect(note(page)).toHaveValue("- [ ] milk\n- [x] bread\n\n1. [x] call Aziz");
 });
+
+test("the calendar shows what was written on a day", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 10, 30));
+  await page.goto("/");
+  await write(page, "Plans", "Today's note");
+  await page.waitForTimeout(600);
+  await page.evaluate(
+    (times) =>
+      new Promise<void>((resolve) => {
+        const opening = indexedDB.open("voice-notepad");
+        opening.onsuccess = () => {
+          const change = opening.result.transaction(["notes", "videos"], "readwrite");
+          const note = { title: "", pinned: false, updatedAt: times[0] };
+          change.objectStore("notes").put({ ...note, id: "evening-1", body: "**Evening** thoughts", recorded: true, createdAt: times[1] });
+          change.objectStore("notes").put({ ...note, id: "november-1", body: "Old", createdAt: times[2] });
+          change.objectStore("videos").put({ id: "a-video-1", fileName: "talk.mp4", language: "en", hasPicture: true, cues: [{ start: 0, end: 1, text: "Hello.", paragraph: true }], createdAt: times[0], updatedAt: times[0] });
+          change.oncomplete = () => resolve();
+        };
+      }),
+    [new Date(2026, 11, 28, 9, 5).getTime(), new Date(2026, 11, 28, 21, 40).getTime(), new Date(2026, 10, 3).getTime()] as const,
+  );
+  await page.reload();
+
+  await page.getByRole("button", { name: "Calendar" }).click();
+  const items = page.getByRole("region").getByRole("listitem");
+  await expect(page.getByRole("heading", { name: "Tuesday, 29 December 2026" })).toBeVisible();
+  await expect(items).toHaveText(["Today's notePlans10:30"]);
+  await expect(page.getByRole("button", { name: "Next month" })).toBeDisabled();
+  await page.getByRole("button", { name: "Monday, 28 December 2026, 2 items" }).click();
+  await expect(items).toHaveText(["talk.mp4Hello.09:05", "Evening thoughts(recorded)21:40"]);
+  await page.getByRole("button", { name: "Sunday, 27 December 2026", exact: true }).click();
+  await expect(page.getByText("Nothing was written or recorded on this day.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(page.getByText("November 2026")).toBeVisible();
+  await page.getByRole("button", { name: "Tuesday, 3 November 2026, 1 item" }).click();
+  await items.getByRole("button", { name: /Old/ }).click();
+  await expect(note(page)).toHaveValue("Old");
+  await page.getByRole("button", { name: "Calendar" }).click(); // still on that day
+  await expect(items).toHaveCount(1);
+  await page.getByRole("button", { name: "Today" }).click();
+  await expect(items).toHaveText(["Today's notePlans10:30"]);
+});

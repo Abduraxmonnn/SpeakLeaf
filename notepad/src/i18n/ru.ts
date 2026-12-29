@@ -2,6 +2,8 @@ import type { Texts } from "./en";
 
 const longDate = new Intl.DateTimeFormat("ru", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const shortDate = new Intl.DateTimeFormat("ru", { day: "numeric", month: "short", year: "numeric" });
+const month = new Intl.DateTimeFormat("ru", { month: "long" });
+const weekday = new Intl.DateTimeFormat("ru", { weekday: "short" });
 const rules = new Intl.PluralRules("ru");
 /** 1 заметка, 2 заметки, 5 заметок */
 const plural = (n: number, one: string, few: string, many: string) => ({ one, few })[rules.select(n) as "one" | "few"] ?? many;
@@ -9,6 +11,11 @@ const plural = (n: number, one: string, few: string, many: string) => ({ one, fe
 export const ru: Texts = {
   longDate: (time) => longDate.format(time),
   shortDate: (time) => shortDate.format(time),
+  monthOf: (time) => {
+    const name = month.format(time);
+    return `${name[0]!.toUpperCase()}${name.slice(1)} ${new Date(time).getFullYear()}`;
+  },
+  weekday: (time) => weekday.format(time),
 
   cancel: "Отмена",
   close: "Закрыть",
@@ -98,6 +105,14 @@ export const ru: Texts = {
   notSaved: "Ваши заметки не сохраняются",
   notSavedWhy: "Браузер не разрешает хранить данные. Скопируйте заметку или сохраните её в файл, прежде чем закрыть страницу.",
   closeOtherTabs: "Чтобы продолжить, закройте другие вкладки со SpeakLeaf.",
+
+  calendar: "Календарь",
+  calendarHint: "Выберите день, чтобы увидеть, что вы тогда написали и записали. Дни с записями отмечены точкой.",
+  today: "Сегодня",
+  nextMonth: "Следующий месяц",
+  previousMonth: "Предыдущий месяц",
+  dayWith: (date, n) => (n ? `${date}, ${n} ${plural(n, "запись", "записи", "записей")}` : date),
+  emptyDay: "В этот день ничего не записано.",
 
   trash: "Корзина",
   trashHint: "Удалённые заметки хранятся здесь 30 дней. Потом они исчезают навсегда.",

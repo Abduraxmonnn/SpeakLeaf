@@ -1,10 +1,14 @@
 const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const en = {
   longDate: (time: number) => longDate.format(time),
   shortDate: (time: number) => shortDate.format(time),
+  monthOf: (time: number) => month.format(time),
+  weekday: (time: number) => weekday.format(time).slice(0, 2),
 
   // Used in several places
   cancel: "Cancel",
@@ -98,6 +102,15 @@ export const en = {
   notSaved: "Your notes are not being saved",
   notSavedWhy: "This browser is refusing storage. Copy or export your note before you close the page.",
   closeOtherTabs: "Close the other SpeakLeaf tabs to continue.",
+
+  // The calendar
+  calendar: "Calendar",
+  calendarHint: "Choose a day to see what you wrote and recorded. Days with something in them have a dot.",
+  today: "Today",
+  nextMonth: "Next month",
+  previousMonth: "Previous month",
+  dayWith: (date: string, n: number) => (n ? `${date}, ${count(n, "item", "items")}` : date),
+  emptyDay: "Nothing was written or recorded on this day.",
 
   // The trash
   trash: "Trash",

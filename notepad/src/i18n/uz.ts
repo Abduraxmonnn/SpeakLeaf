@@ -11,6 +11,11 @@ const shortDate = (time: number) => {
 export const uz: Texts = {
   longDate: (time) => `${DAYS[new Date(time).getDay()]}, ${shortDate(time)}`,
   shortDate,
+  monthOf: (time) => {
+    const name = MONTHS[new Date(time).getMonth()]!;
+    return `${name[0]!.toUpperCase()}${name.slice(1)} ${new Date(time).getFullYear()}`;
+  },
+  weekday: (time) => ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"][new Date(time).getDay()]!,
 
   cancel: "Bekor qilish",
   close: "Yopish",
@@ -100,6 +105,14 @@ export const uz: Texts = {
   notSaved: "Eslatmalaringiz saqlanmayapti",
   notSavedWhy: "Brauzer maʼlumot saqlashga ruxsat bermayapti. Sahifani yopishdan oldin eslatmadan nusxa oling yoki uni faylga saqlang.",
   closeOtherTabs: "Davom etish uchun SpeakLeaf ochilgan boshqa oynalarni yoping.",
+
+  calendar: "Taqvim",
+  calendarHint: "Qaysi kuni nima yozganingizni koʻrish uchun kunni tanlang. Yozuvi bor kunlarda nuqta turadi.",
+  today: "Bugun",
+  nextMonth: "Keyingi oy",
+  previousMonth: "Oldingi oy",
+  dayWith: (date, n) => (n ? `${date}, ${n} ta yozuv` : date),
+  emptyDay: "Bu kuni hech narsa yozilmagan.",
 
   trash: "Savat",
   trashHint: "Oʻchirilgan eslatmalar shu yerda 30 kun turadi. Keyin butunlay oʻchadi.",
