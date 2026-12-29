@@ -116,6 +116,10 @@ export const TEXTS = {
         answer: "In your browser. If you clear the browser's data, they are deleted, so choose a folder on your computer or export a backup. Both are in the notepad's Settings.",
       },
       {
+        question: "Can I get a deleted note back?",
+        answer: "Yes, for 30 days. Open Trash in the notepad's menu, choose the note and press Restore. A deleted video can't be brought back.",
+      },
+      {
         question: "Does it work without the internet?",
         answer: "Yes, after the first time. Open the notepad once and get the speech file for your language, which is about 34 MB.",
       },
@@ -242,6 +246,10 @@ export const TEXTS = {
         answer: "Brauzeringizda. Brauzer maʼlumotlarini tozalasangiz, ular oʻchib ketadi. Shuning uchun kompyuteringizdan papka tanlang yoki zaxira nusxani eksport qiling. Ikkalasi ham bloknotning “Sozlamalar” boʻlimida.",
       },
       {
+        question: "Oʻchirilgan eslatmani qaytarsa boʻladimi?",
+        answer: "Ha, 30 kun ichida. Bloknot menyusida “Savat” ni oching, eslatmani tanlang va “Tiklash” ni bosing. Oʻchirilgan videoni esa qaytarib boʻlmaydi.",
+      },
+      {
         question: "Internetsiz ishlaydimi?",
         answer: "Ha, birinchi martadan keyin. Bloknotni bir marta ochib, tilingizning nutq faylini yuklab oling. U taxminan 34 MB.",
       },
@@ -363,6 +371,10 @@ export const TEXTS = {
       {
         question: "Где хранятся мои заметки?",
         answer: "В вашем браузере. Если очистить данные браузера, они удалятся, поэтому выберите папку на компьютере или экспортируйте резервную копию. И то и другое есть в настройках блокнота.",
+      },
+      {
+        question: "Можно ли вернуть удалённую заметку?",
+        answer: "Да, в течение 30 дней. Откройте «Корзину» в меню блокнота, выберите заметку и нажмите «Восстановить». Удалённое видео вернуть нельзя.",
       },
       {
         question: "Работает ли он без интернета?",

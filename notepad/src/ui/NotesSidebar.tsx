@@ -18,6 +18,7 @@ import {
   PushPinIcon,
   SunIcon,
   TextTIcon,
+  TrashIcon,
   UploadSimpleIcon,
   VideoCameraIcon,
   WarningCircleIcon,
@@ -26,8 +27,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTexts } from "../i18n";
 import { isBlank, kindOf, nameOf, searchNotes, sortNotes } from "../notes/notes";
 import { canListenToTab } from "../speech/tab";
-import type { Note, Video } from "../storage/database";
+import type { Note, TrashedNote, Video } from "../storage/database";
 import type { useFolder } from "../storage/useFolder";
+import { DeleteDialog } from "./DeleteDialog";
 import { SOURCE_CODE } from "./links";
 import { Logo } from "./Logo";
 import type { Way } from "./NewNote";
@@ -36,14 +38,18 @@ import { useSetting } from "./settings";
 interface Props {
   notes: Note[];
   videos: Video[];
-  /** The note or the saved video on the page, if there is one. */
-  shown: { note?: string; video?: string };
+  /** The deleted notes, newest first. */
+  trashed: TrashedNote[];
+  /** The note, the saved video or the deleted note on the page, if there is one. */
+  shown: { note?: string; video?: string; trashed?: string };
   dark: boolean;
   onOpen: (id: string) => void;
   /** Starts a note, in the way that was used last unless another is given. */
   onNew: (way?: Way) => void;
   onOpenVideo: (video: Video) => void;
   onUpload: () => void;
+  onOpenTrashed: (id: string) => void;
+  onEmptyTrash: () => void;
   folder: Pick<ReturnType<typeof useFolder>, "status" | "reconnect">;
   onSettings: () => void;
   onToggleDark: () => void;
@@ -62,14 +68,16 @@ const LISTS = [
   { id: "tab", icon: BrowserIcon, name: "tabNotes", way: "listen" },
   { id: "text", icon: TextTIcon, name: "textNotes", way: "text" },
 ] as const;
-type List = (typeof LISTS)[number]["id"];
+const TRASH = { id: "trash", icon: TrashIcon, name: "trash", way: undefined } as const;
+type List = (typeof LISTS)[number]["id"] | "trash";
 
 /** The main menu. Each of its rows turns it into that list. */
-export function NotesSidebar({ notes, videos, shown, dark, onOpen, onNew, onOpenVideo, onUpload, folder, onSettings, onToggleDark }: Props) {
+export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNew, onOpenVideo, onUpload, onOpenTrashed, onEmptyTrash, folder, onSettings, onToggleDark }: Props) {
   const t = useTexts();
   const [view, setView] = useState<"menu" | "list">("menu");
   const [list, setList] = useState<List>("notes");
   const [query, setQuery] = useState("");
+  const [emptying, setEmptying] = useState(false);
   const { open, setOpenMobile } = useSidebar();
   const [, remember] = useSetting("sidebar", "open");
   useEffect(() => remember(open ? "open" : "closed"), [open, remember]);
@@ -77,13 +85,13 @@ export function NotesSidebar({ notes, videos, shown, dark, onOpen, onNew, onOpen
   const inList = useMemo(() => (list === "notes" ? written : written.filter((note) => kindOf(note) === list)), [written, list]);
   const found = useMemo(() => sortNotes(searchNotes(inList, query)), [inList, query]);
   const counts = useMemo(() => {
-    const counts: Record<List, number> = { notes: written.length, videos: videos.length, recordings: 0, tab: 0, text: 0 };
+    const counts: Record<List, number> = { notes: written.length, videos: videos.length, recordings: 0, tab: 0, text: 0, trash: trashed.length };
     for (const note of written) if (!isBlank(note)) counts[kindOf(note)]++;
     return counts;
-  }, [written, videos]);
-  const { name, way } = LISTS.find(({ id }) => id === list)!;
+  }, [written, videos, trashed]);
+  const { name, way } = LISTS.find(({ id }) => id === list) ?? TRASH;
   // The list that the open note was chosen from, or else the one with everything.
-  const current = shown.video ? "videos" : shown.note ? (inList.some((note) => note.id === shown.note) ? list : "notes") : undefined;
+  const current = shown.trashed ? "trash" : shown.video ? "videos" : shown.note ? (inList.some((note) => note.id === shown.note) ? list : "notes") : undefined;
 
   // The button that was pressed slides away, so the keyboard moves on to the list, and later back again.
   const row = useRef<HTMLButtonElement>(null); // the row of the list that was open last
@@ -158,16 +166,27 @@ export function NotesSidebar({ notes, videos, shown, dark, onOpen, onNew, onOpen
             </Button>
           </div>
           <Sidebar.Content>
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full justify-center"
-              icon={list === "videos" ? UploadSimpleIcon : PlusIcon}
-              onClick={choose(() => (list === "videos" ? onUpload() : onNew(way)))}
-            >
-              {list === "videos" ? t.uploadVideo : t.newNote}
-            </Button>
-            {list !== "videos" && (
+            {list === "trash" ? (
+              <>
+                <p className="whitespace-normal px-3 text-sm text-kumo-subtle">{t.trashHint}</p>
+                {trashed.length > 0 && (
+                  <Button variant="secondary-destructive" size="lg" className="mt-3 w-full justify-center" icon={TrashIcon} onClick={() => setEmptying(true)}>
+                    {t.emptyTrash}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <Button
+                variant="primary"
+                size="lg"
+                className="w-full justify-center"
+                icon={list === "videos" ? UploadSimpleIcon : PlusIcon}
+                onClick={choose(() => (list === "videos" ? onUpload() : onNew(way)))}
+              >
+                {list === "videos" ? t.uploadVideo : t.newNote}
+              </Button>
+            )}
+            {list !== "videos" && list !== "trash" && (
               <div className="pt-3">
                 <InputGroup>
                   <InputGroup.Addon>
@@ -186,33 +205,43 @@ export function NotesSidebar({ notes, videos, shown, dark, onOpen, onNew, onOpen
                     </Sidebar.MenuButton>
                   </Sidebar.MenuItem>
                 ))}
-              {found.map((note) => (
+              {(list === "trash" ? trashed : found).map((note) => (
                 <Sidebar.MenuItem key={note.id}>
                   <Sidebar.MenuButton
-                    active={note.id === shown.note}
+                    active={note.id === (list === "trash" ? shown.trashed : shown.note)}
                     icon={note.videoId ? FromVideoIcon : note.recorded === "tab" ? FromTabIcon : note.recorded ? RecordedIcon : note.pinned ? PushPinIcon : NoteIcon}
-                    onClick={choose(() => onOpen(note.id))}
+                    onClick={choose(() => (list === "trash" ? onOpenTrashed : onOpen)(note.id))}
                   >
-                    {nameOf(note, t.newNote)}
+                    {nameOf(note, list === "trash" ? t.untitled : t.newNote)}
                     {(note.videoId || note.recorded) && <span className="sr-only">{note.videoId ? t.fromVideo : note.recorded === "tab" ? t.fromTab : t.recorded}</span>}
                     {(note.videoId || note.recorded) && note.pinned && <PushPinIcon size={14} aria-hidden className="shrink-0 text-kumo-subtle" />}
                   </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
               ))}
             </Sidebar.Menu>
-            {!found.length && !(list === "videos" && videos.length) && (
-              <p className="px-3 py-2 text-sm text-kumo-subtle">{query.trim() ? t.noMatch(query.trim()) : list === "videos" ? t.noVideos : t.noNotes}</p>
+            {!(list === "trash" ? trashed : found).length && !(list === "videos" && videos.length) && (
+              <p className="px-3 py-2 text-sm text-kumo-subtle">{list === "trash" ? t.trashEmpty : query.trim() ? t.noMatch(query.trim()) : list === "videos" ? t.noVideos : t.noNotes}</p>
             )}
           </Sidebar.Content>
         </Sidebar.SlidingView>
       </Sidebar.SlidingViews>
 
-      <Sidebar.Footer className="h-auto flex-col items-stretch gap-2 border-t-0 pb-3">
+      <Sidebar.Footer className="h-auto flex-col items-stretch gap-1 border-t-0 pb-3">
         {folder.status === "ask" && (
           <Button icon={<WarningCircleIcon weight="fill" className="text-kumo-warning" />} onClick={folder.reconnect}>
             {t.reconnectFolder}
           </Button>
         )}
+        <Button
+          ref={list === "trash" ? row : undefined}
+          variant="ghost"
+          className={`h-10 w-full justify-start gap-3 rounded-xl px-3 text-base ${current === "trash" ? "bg-kumo-tint" : ""}`}
+          icon={<TrashIcon size={20} />}
+          onClick={() => show("trash")}
+        >
+          {t.trash}
+          <span className="ml-auto text-sm tabular-nums text-kumo-subtle">{trashed.length}</span>
+        </Button>
         <div className="flex items-center">
           <Button
             variant="ghost"
@@ -233,6 +262,7 @@ export function NotesSidebar({ notes, videos, shown, dark, onOpen, onNew, onOpen
           <Sidebar.Trigger aria-label={t.hideSidebar} title={t.hideSidebar} />
         </div>
       </Sidebar.Footer>
+      <DeleteDialog open={emptying} onOpenChange={setEmptying} title={t.emptyTrashTitle} text={t.emptyTrashText(trashed.length)} action={t.deleteForever} onDelete={onEmptyTrash} />
     </Sidebar>
   );
 }

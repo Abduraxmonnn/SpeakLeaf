@@ -271,6 +271,7 @@ async function syncShelf<S extends Shelf>(kind: Kind<S>, storage: Storage, root:
           return void (result.again = true);
         }
         if (shelf === "videos") await storage.removeMedia(id);
+        else await storage.putTrash(mine as Note);
         await storage.removeAgreed(id);
         result.changed = true;
       } else if (!kind.isEmpty(mine!)) await give();

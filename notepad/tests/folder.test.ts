@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createNote } from "../src/notes/notes";
-import { type Note, openStorage, type Storage, type Video } from "../src/storage/database";
+import { type Note, openStorage, type Storage, type TrashedNote, type Video } from "../src/storage/database";
 import { noteFromFile, noteToFile, safeFileName, safeName, videoFromFile, videoToFile } from "../src/storage/files";
 import { findMedia, homeIn, placeForCopy, syncFolder } from "../src/storage/folder";
 import { FakeFolder } from "./fake-folder";
@@ -129,6 +129,16 @@ describe("notes in the folder", () => {
     expect(folder.list()).toEqual(["voice-notepad.json"]);
     await sync(laptop);
     expect(await laptop.all("notes")).toEqual([]);
+
+    // The other device can still bring it back, and then it is back everywhere.
+    const [{ deletedAt: _, ...deleted }] = (await laptop.trash()) as [TrashedNote];
+    expect(deleted).toEqual(note);
+    await laptop.restore(deleted);
+    await sync(laptop);
+    await sync(mac);
+    expect(await bodies(mac)).toEqual(["one"]);
+    await mac.remove("notes", note.id);
+    await sync(mac);
 
     const second = await shared("Second", "a");
     await mac.remove("notes", second.id);

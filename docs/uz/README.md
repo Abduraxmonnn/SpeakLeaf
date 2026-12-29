@@ -80,6 +80,9 @@ Vazifalar roʻyxatida bajarilgan ishni belgilash uchun uning katakchasini bosing
 Eski eslatmani topish uchun chap tomonda **Barcha eslatmalar** tugmasini bosing. Uning ostida alohida
 roʻyxatlar bor: **Videolar**, **Ovozli yozuvlar**, **Tab yozuvlari** va **Matnlar**. Yuqoridagi strelka menyuga qaytaradi.
 
+Oʻchirilgan eslatmalar chap pastdagi **Savat** ga tushadi va u yerda 30 kun turadi. Eslatmani qaytarish uchun uni
+ochib, **Tiklash** tugmasini bosing.
+
 ## Videoni matnga aylantirish
 
 1. **Yangi eslatma** tugmasini, keyin **Yuklash** ni bosing.
@@ -129,6 +132,8 @@ uchun chap pastdagi **Sozlamalar** tugmasini bosib, quyidagilardan birini tanlan
 - **Papka tanlash** hammasini kompyuteringizdagi papkaga oddiy fayllar qilib saqlaydi. Bu Chrome va Edgeda ishlaydi.
 - **Hammasini eksport qilish** zaxira nusxa sifatida asrab qoʻyish mumkin boʻlgan bitta fayl yaratadi.
 
+Savat faqat brauzeringizda saqlanadi. U papkada ham, eksport qilingan faylda ham boʻlmaydi.
+
 ## Boshqa qurilmada foydalanish
 
 - **Umumiy papka bilan:** iCloud Drive, Dropbox yoki shunga oʻxshash xizmat qurilmalaringiz orasida nusxalaydigan papkani
@@ -155,9 +160,10 @@ bilib qoʻying:
 | Soʻzlar notoʻgʻri yozilyapti | Gapirayotgan tilingizni tanlaganingizni tekshiring. Tinch joyda, mikrofonga yaqin gapiring |
 | **Papkani ulash** degan tugma chiqdi | Uni bosing va brauzerga papkangizdan yana foydalanishga ruxsat bering |
 | Sahifa ochilmayapti | Internet aloqasini tekshiring. Birinchi marta ochish uchun u kerak |
-| Eslatmani adashib oʻchirib yubordim | Chiqqan xabardagi **Qaytarish** tugmasini bosing. U 10 soniya turadi |
+| Eslatmani adashib oʻchirib yubordim | Chiqqan xabardagi **Qaytarish** tugmasini bosing yoki 30 kun ichida **Savat** ni ochib, **Tiklash** ni bosing |
 
 SpeakLeaf papkangizda ehtiyot boʻling: u yerdan faylni oʻchirsangiz, eslatma yoki video SpeakLeafdan ham yoʻqoladi.
+Bunda eslatma **Savat** ga tushadi, video esa butunlay oʻchadi.
 
 ## Oʻz kompyuteringizda ishga tushirish
 

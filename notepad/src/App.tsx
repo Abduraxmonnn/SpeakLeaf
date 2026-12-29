@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useTexts } from "./i18n";
 import { exportNote, isBlank, nameOf } from "./notes/notes";
 import { useNotes } from "./notes/useNotes";
+import { useTrash } from "./notes/useTrash";
 import { LANGUAGES } from "./speech/files";
 import { type Source, useDictation } from "./speech/useDictation";
 import { useBackup } from "./storage/useBackup";
@@ -28,6 +29,7 @@ import { useSetting } from "./ui/settings";
 import { ShowSidebar } from "./ui/ShowSidebar";
 import { LinkDialog, SourceLink } from "./ui/SourceLink";
 import { SpeakBar } from "./ui/SpeakBar";
+import { TrashView } from "./ui/TrashView";
 import { TranscriptWindow, useSmallWindow } from "./ui/TranscriptWindow";
 import { VideoView } from "./ui/VideoView";
 import { useVideo } from "./video/useVideo";
@@ -35,7 +37,8 @@ import { Analytics } from "@vercel/analytics/react";
 
 export function App() {
   const t = useTexts();
-  const { notes, open, openNote, change, add, remove, saveNow, isUnsaved, saveFailed, latest } = useNotes();
+  const { notes, open, openNote, change, add, remove, bringBack, saveNow, isUnsaved, saveFailed, latest } = useNotes();
+  const { trashed, erase } = useTrash();
   const toasts = useKumoToastManager();
   const caret = useRef<Caret | null>(null);
   const editor = useRef<EditorHandle>(null);
@@ -92,7 +95,8 @@ export function App() {
       }),
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [page, setPage] = useState<"new" | "notes" | "video" | null>(null);
+  const [page, setPage] = useState<"new" | "notes" | "video" | "trash" | null>(null);
+  const [trashedId, setTrashedId] = useState(""); // the deleted note on the page
   const [chosenWay, setWay] = useSetting("newNote", "record");
   const way = WAYS.find((w) => w === chosenWay) ?? "record";
   const from: Source = way === "listen" ? "tab" : "microphone";
@@ -107,6 +111,12 @@ export function App() {
     if (!video.busy) video.reset();
     setPage("new");
   };
+
+  // A deleted note that is gone, perhaps because another tab brought it back, leaves nothing to show.
+  const thrown = trashed.find((note) => note.id === trashedId);
+  useEffect(() => {
+    if (page === "trash" && !thrown) setPage(latest.current.every(isBlank) ? "new" : "notes");
+  }, [page, thrown, latest]);
 
   const [sidebar] = useSetting("sidebar", "open");
   const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
@@ -233,13 +243,16 @@ export function App() {
       });
     });
 
+  const eraseNotes = (ids: string[]) => void erase(ids).catch(() => toasts.add({ title: t.notErased, variant: "error" }));
+
   return (
     <Sidebar.Provider collapsible="offcanvas" defaultOpen={sidebar === "open"} className="h-dvh bg-kumo-canvas text-kumo-default">
       {import.meta.env.PROD && <Analytics />}
       <NotesSidebar
         notes={notes}
         videos={video.saved}
-        shown={page === "notes" ? { note: open.id } : page === "video" ? { video: video.id } : {}}
+        trashed={trashed}
+        shown={page === "notes" ? { note: open.id } : page === "video" ? { video: video.id } : page === "trash" ? { trashed: trashedId } : {}}
         dark={mode === "dark"}
         onOpen={(id) => {
           setPage("notes");
@@ -248,6 +261,13 @@ export function App() {
         onNew={(next) => afterSpeech(() => startNew(next))}
         onOpenVideo={(saved) => afterSpeech(() => openVideo(saved))}
         onUpload={() => afterSpeech(() => startNew("upload"))}
+        onOpenTrashed={(id) =>
+          afterSpeech(() => {
+            setTrashedId(id);
+            setPage("trash");
+          })
+        }
+        onEmptyTrash={() => eraseNotes(trashed.map((note) => note.id))}
         folder={folder}
         onSettings={() => setSettingsOpen(true)}
         onToggleDark={() => setMode(mode === "dark" ? "light" : "dark")}
@@ -308,6 +328,20 @@ export function App() {
                   : undefined,
             });
           }}
+        />
+      )}
+      {page === "trash" && thrown && (
+        <TrashView
+          key={thrown.id}
+          note={thrown}
+          folder={folder}
+          onRestore={() => {
+            const { deletedAt: _, ...note } = thrown;
+            bringBack(note);
+            setPage("notes");
+            toasts.add({ title: t.noteRestored });
+          }}
+          onErase={() => eraseNotes([thrown.id])}
         />
       )}
       {!starting && (

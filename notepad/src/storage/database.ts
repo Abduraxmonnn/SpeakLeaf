@@ -16,6 +16,14 @@ export interface Note {
   updatedAt: number;
 }
 
+/** A deleted note, which can still be brought back. */
+export interface TrashedNote extends Note {
+  deletedAt: number;
+}
+
+export const DAY = 86_400_000;
+export const TRASH_DAYS = 30;
+
 /** A transcribed video. The video file itself is kept apart, in this browser or in the person's folder. */
 export interface Video {
   id: string;
@@ -46,6 +54,7 @@ export interface Agreed {
 
 interface NotepadDB extends DBSchema {
   notes: { key: string; value: Note };
+  trash: { key: string; value: TrashedNote };
   videos: { key: string; value: Video };
   media: { key: string; value: Blob };
   agreed: { key: string; value: Agreed };
@@ -60,14 +69,17 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function openStorage(name: string) {
   let database: Promise<IDBPDatabase<NotepadDB>> | undefined;
   const db = () =>
-    (database ??= openDB<NotepadDB>(name, 2, {
+    (database ??= openDB<NotepadDB>(name, 3, {
       upgrade(d, from) {
         if (from < 1) d.createObjectStore("notes", { keyPath: "id" });
-        d.createObjectStore("videos", { keyPath: "id" });
-        d.createObjectStore("media");
-        d.createObjectStore("agreed", { keyPath: "id" });
-        d.createObjectStore("exchanged");
-        d.createObjectStore("settings");
+        if (from < 2) {
+          d.createObjectStore("videos", { keyPath: "id" });
+          d.createObjectStore("media");
+          d.createObjectStore("agreed", { keyPath: "id" });
+          d.createObjectStore("exchanged");
+          d.createObjectStore("settings");
+        }
+        d.createObjectStore("trash", { keyPath: "id" });
       },
       // An old tab of this site holds the storage; nothing can be read until it closes.
       blocked: () => window.dispatchEvent(new Event("storage-blocked")),
@@ -94,6 +106,34 @@ export function openStorage(name: string) {
       if (unchanged) await (next ? change.store.put(next) : change.store.delete(id));
       await change.done;
       return unchanged;
+    },
+
+    /** The deleted notes, newest first. Forgets those whose time is over, and those that came back, for example from the folder. */
+    async trash(now = Date.now()): Promise<TrashedNote[]> {
+      const look = (await db()).transaction(["notes", "trash"], "readwrite");
+      const trash = look.objectStore("trash");
+      const kept: TrashedNote[] = [];
+      for (const note of await trash.getAll()) {
+        const isOver = now - note.deletedAt >= TRASH_DAYS * DAY || (await look.objectStore("notes").getKey(note.id)) !== undefined;
+        if (isOver) await trash.delete(note.id);
+        else kept.push(note);
+      }
+      await look.done;
+      return kept.sort((a, b) => b.deletedAt - a.deletedAt);
+    },
+    putTrash: async (note: Note, now = Date.now()): Promise<void> => void (await (await db()).put("trash", { ...note, deletedAt: now })),
+    /** Moves a note to the trash, in one step, so that it is always in exactly one place. */
+    async discard(note: Note, now = Date.now()): Promise<void> {
+      const move = (await db()).transaction(["notes", "trash"], "readwrite");
+      await Promise.all([move.objectStore("trash").put({ ...note, deletedAt: now }), move.objectStore("notes").delete(note.id), move.done]);
+    },
+    async restore(note: Note): Promise<void> {
+      const move = (await db()).transaction(["notes", "trash"], "readwrite");
+      await Promise.all([move.objectStore("notes").put(note), move.objectStore("trash").delete(note.id), move.done]);
+    },
+    async removeTrashed(ids: string[]): Promise<void> {
+      const change = (await db()).transaction("trash", "readwrite");
+      await Promise.all([...ids.map((id) => change.store.delete(id)), change.done]);
     },
 
     media: async (id: string) => (await db()).get("media", id),

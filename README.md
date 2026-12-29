@@ -78,6 +78,8 @@ to see how the note looks. In a checklist, click a box to tick it, while you wri
 To find an older note, press **All notes** on the left. Below it are separate lists:
 **Videos**, **Recordings**, **Tab notes** and **Text notes**. The arrow at the top takes you back to the menu.
 
+Deleted notes go to **Trash**, at the bottom left, and stay there for 30 days. Open one and press **Restore** to get it back.
+
 ## Turn a video into text
 
 1. Press **New note**, then **Upload**.
@@ -126,6 +128,8 @@ At first, your notes and videos are kept only inside your browser. If you clear 
 - **Choose folder** saves everything as normal files in a folder on your computer. This works in Chrome and Edge.
 - **Export everything** makes one file that you can keep as a backup.
 
+The trash is kept only in your browser. It is not in the folder or in the exported file.
+
 ## Use it on another device
 
 - **With a shared folder:** choose a folder that iCloud Drive, Dropbox or a similar service copies between your devices.
@@ -150,9 +154,10 @@ Yes. Your voice is never recorded, and your voice, notes and videos are not sent
 | The words are wrong | Check that you chose the language you are speaking. Speak close to the microphone, in a quiet room |
 | It says **Reconnect folder** | Press it, and allow the browser to use your folder again |
 | The page doesn't open | Check your internet connection. The first visit needs it |
-| I deleted a note by mistake | Press **Undo** in the message that appears. It stays for 10 seconds |
+| I deleted a note by mistake | Press **Undo** in the message that appears, or open **Trash** within 30 days and press **Restore** |
 
-Be careful in your SpeakLeaf folder: if you delete a file there, the note or video also disappears from SpeakLeaf.
+Be careful in your SpeakLeaf folder: if you delete a file there, the note or video also disappears from SpeakLeaf. A note then goes to **Trash**, but a video
+is gone.
 
 ## Run it on your own computer
 

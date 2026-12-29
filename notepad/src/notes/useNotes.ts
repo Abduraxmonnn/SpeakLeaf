@@ -116,7 +116,22 @@ export function useNotes() {
     [change, replace],
   );
 
-  /** Deletes a note and returns a function that brings it back. */
+  /** Puts a deleted note back and opens it. */
+  const bringBack = useCallback(
+    (note: Note) => {
+      setOpenId(note.id);
+      if (latest.current.some((n) => n.id === note.id)) return; // it came back already, for example from the folder
+      replace([note, ...latest.current]);
+      saveSoon(note.id);
+      storage.restore(note).then(
+        () => tell("saved"),
+        () => setSaveFailed(true),
+      );
+    },
+    [replace, saveSoon],
+  );
+
+  /** Moves a note to the trash (an empty one just goes) and returns a function that brings it back. */
   const remove = useCallback(
     (id: string) => {
       const note = latest.current.find((n) => n.id === id);
@@ -126,20 +141,16 @@ export function useNotes() {
       const next = rest.length ? rest : [createNote()];
       replace(next);
       setOpenId(sortNotes(next)[0]!.id);
-      storage.remove("notes", id).then(
+      (isBlank(note) ? storage.remove("notes", id) : storage.discard(note)).then(
         () => tell("saved"),
         () => setSaveFailed(true),
       );
-      return () => {
-        replace([note, ...latest.current.filter((n) => n.id !== id)]);
-        setOpenId(id);
-        saveSoon(id);
-      };
+      return () => bringBack(note);
     },
-    [replace, saveSoon],
+    [bringBack, replace],
   );
 
   const isUnsaved = useCallback((id: string) => unsaved.current.has(id), []);
 
-  return { notes, open: notes?.find((n) => n.id === openId), openNote: setOpenId, change, add, remove, saveNow, isUnsaved, saveFailed, latest };
+  return { notes, open: notes?.find((n) => n.id === openId), openNote: setOpenId, change, add, remove, bringBack, saveNow, isUnsaved, saveFailed, latest };
 }

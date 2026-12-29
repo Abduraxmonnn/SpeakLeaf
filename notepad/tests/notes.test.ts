@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { expect, it } from "vitest";
 import { createNote, exportNote, nameOf, searchNotes, sortNotes, webAddress } from "../src/notes/notes";
+import { daysLeft } from "../src/notes/useTrash";
 import { openStorage } from "../src/storage/database";
 
 const note = (title: string, body = "", more = {}) => ({ ...createNote(1), title, body, ...more });
@@ -49,4 +50,37 @@ it("stores, changes and removes notes, and never overwrites a newer change", asy
   expect(await storage.all("notes")).toEqual([changed]);
   expect(await storage.swap("notes", first.id, changed, undefined)).toBe(true);
   expect(await storage.all("notes")).toEqual([]);
+});
+
+it("keeps deleted notes for 30 days, unless they come back", async () => {
+  const storage = openStorage("trash-test");
+  const day = 86_400_000;
+  const [old, newer] = [note("Old"), note("Newer")];
+  await storage.put("notes", old);
+  await storage.put("notes", newer);
+  await storage.discard(old, 0);
+  await storage.discard(newer, 10 * day);
+  expect(await storage.all("notes")).toEqual([]);
+  expect((await storage.trash(30 * day - 1)).map((n) => n.title)).toEqual(["Newer", "Old"]);
+  expect((await storage.trash(30 * day)).map((n) => n.title)).toEqual(["Newer"]);
+  expect(await storage.trash(0)).toHaveLength(1); // really gone, not only hidden
+
+  await storage.restore(newer);
+  expect(await storage.all("notes")).toEqual([newer]);
+  expect(await storage.trash(0)).toEqual([]);
+
+  await storage.discard(newer, 0);
+  await storage.put("notes", newer); // it came back from the folder
+  expect(await storage.trash(0)).toEqual([]);
+  expect(await storage.all("notes")).toEqual([newer]);
+
+  await storage.discard(newer, 0);
+  await storage.removeTrashed([newer.id]);
+  expect(await storage.trash(0)).toEqual([]);
+});
+
+it("counts the days that are left", () => {
+  const day = 86_400_000;
+  const trashed = { ...note("Gone"), deletedAt: 0 };
+  expect([0, 1, day, 29 * day, 30 * day - 1].map((now) => daysLeft(trashed, now))).toEqual([30, 30, 29, 1, 1]);
 });

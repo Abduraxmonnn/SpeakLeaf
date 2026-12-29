@@ -8,11 +8,13 @@ interface Props {
   title: string;
   /** What will be deleted, and whether it can be undone. */
   text: string;
+  /** The name of the button, when it isn't just "Delete". */
+  action?: string;
   onDelete: () => void;
 }
 
 /** Asks before something is deleted. */
-export function DeleteDialog({ open, onOpenChange, title, text, onDelete }: Props) {
+export function DeleteDialog({ open, onOpenChange, title, text, action, onDelete }: Props) {
   const t = useTexts();
   return (
     <Dialog.Root role="alertdialog" open={open} onOpenChange={onOpenChange}>
@@ -28,7 +30,7 @@ export function DeleteDialog({ open, onOpenChange, title, text, onDelete }: Prop
               onDelete();
             }}
           >
-            {t.delete}
+            {action ?? t.delete}
           </Button>
         </div>
       </Dialog>

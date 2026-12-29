@@ -48,7 +48,7 @@ describe.each(SITE_LANGUAGES)("$readme", ({ code, readme }) => {
   it("calls the buttons by their names on the site", () => {
     const t = TEXTS[code];
     const buttons = [t.speak, t.stop, t.pause, t.continue, t.newNote, t.upload, t.record, t.listenTab, t.chooseTab, t.smallWindow, t.text, t.done, t.preview, t.chooseFile, t.makeVideo, t.saveAsNote, t.downloadText, t.settings, t.allNotes, t.videos, t.recordings, t.tabNotes, t.textNotes, t.chooseFolder];
-    const more = [t.makeThisVideo, t.exportAll, t.import, t.reconnectFolder, t.undo, t.getSpeechFile(0).replace(/ \(.*/, "")];
+    const more = [t.makeThisVideo, t.trash, t.restore, t.exportAll, t.import, t.reconnectFolder, t.undo, t.getSpeechFile(0).replace(/ \(.*/, "")];
     expect([...buttons, ...more].filter((name) => !text.includes(`**${name}**`))).toEqual([]);
   });
 });

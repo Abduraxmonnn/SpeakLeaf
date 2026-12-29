@@ -116,7 +116,7 @@ test("notes: search, pin, export, delete and undo", async ({ page }) => {
 
   await page.getByRole("searchbox", { name: "Search notes" }).fill("");
   await page.getByRole("button", { name: "Delete note" }).click();
-  await expect(page.getByRole("alertdialog")).toContainText("“Kitoblar roʻyxati” will be deleted");
+  await expect(page.getByRole("alertdialog")).toContainText("“Kitoblar roʻyxati” will move to Trash");
   await page.getByRole("button", { name: "Keep" }).click();
   await expect(items).toHaveText(["Kitoblar roʻyxati", "Отчёт на пятницу"]);
   await page.getByRole("button", { name: "Delete note" }).click();
@@ -380,6 +380,47 @@ test("a recording can pause, with the microphone off, and go on in the same note
   await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
   await expect(page.getByRole("timer")).toHaveText("0:00");
   await expect(page.getByRole("button", { name: "Recordings 2" })).toBeVisible();
+});
+
+test("a deleted note waits in the trash, and can be read, restored or deleted for good", async ({ page }) => {
+  const remove = async () => {
+    await page.getByRole("button", { name: "Delete note" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  };
+  await page.goto("/");
+  await write(page, "- [ ] milk", "Shopping");
+  await remove();
+  await expect(page.getByRole("heading", { name: "New note" })).toBeVisible();
+  await write(page, "second");
+  await remove();
+  await page.reload();
+
+  await page.getByRole("button", { name: "Trash 2" }).click();
+  const items = page.getByRole("list", { name: "Trash" }).getByRole("listitem");
+  await expect(items).toHaveText(["second", "Shopping"]);
+  await items.last().getByRole("button").click();
+  await expect(page.getByText("30 days left to bring it back")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "milk" })).toBeDisabled();
+  await page.getByRole("button", { name: "Restore" }).click();
+  await expect(note(page)).toHaveValue("- [ ] milk");
+  await expect(items).toHaveText(["second"]);
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("Shopping");
+
+  await page.getByRole("button", { name: "Trash 1" }).click();
+  await items.first().getByRole("button").click();
+  await page.getByRole("button", { name: "Delete forever" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete forever" }).click();
+  await expect(page.getByText("The trash is empty.")).toBeVisible();
+  await expect(note(page)).toHaveValue("- [ ] milk"); // another note takes its place
+
+  await remove();
+  await page.getByRole("button", { name: "Empty trash" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("1 note will be gone for good");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete forever" }).click();
+  await expect(items).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Trash 0" })).toBeVisible();
 });
 
 test("a checklist is ticked in the text and in the preview", async ({ page }) => {

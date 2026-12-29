@@ -28,7 +28,7 @@ TinyASR version and are checked before use (`scripts/fetch-speech-files.mjs`).
 ## Where things are
 
 - `src/speech`: TinyASR, the microphone, the sound of another tab (`tab.ts`), and placing spoken words in the note
-- `src/notes`: saving, searching, formatting (Markdown) and exporting notes
+- `src/notes`: saving, searching, formatting (Markdown) and exporting notes, and the trash
 - `src/video`: reading videos, making subtitles, and drawing them on the picture
 - `src/storage`: this browser's storage, the folder, and export and import
 - `src/i18n`: the languages of the site and all its texts
