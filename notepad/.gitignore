@@ -1,0 +1,21 @@
+# Installed or made by commands
+node_modules
+dist
+public/speech/*
+!public/speech/.gitkeep
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+*.log
+
+# Private: settings, and notes or exports kept inside the project folder
+.env*
+/SpeakLeaf/
+/SpeakLeaf *.zip
+
+# Made by editors and computers
+.idea
+.vscode
+.DS_Store
+Thumbs.db
