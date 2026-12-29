@@ -1,0 +1,320 @@
+import { readFile } from "node:fs/promises";
+import { expect, type Page, test } from "@playwright/test";
+
+const note = (page: Page) => page.getByRole("textbox", { name: "Note" });
+
+/** Types a new note and opens it. */
+async function write(page: Page, body: string, title = "") {
+  await page.getByRole("tab", { name: "Text" }).click();
+  await note(page).fill(body);
+  await page.getByRole("button", { name: "Done" }).click();
+  if (title) await page.getByRole("textbox", { name: "Title" }).fill(title);
+}
+
+async function openWithEnglish(page: Page) {
+  await page.addInitScript(() => localStorage.setItem("language", "en"));
+  await page.goto("/");
+  await page.getByRole("button", { name: /Get speech file/ }).click();
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled({ timeout: 30_000 });
+}
+
+test("speech becomes a saved note, offline, and nothing is sent", async ({ page, context }) => {
+  await openWithEnglish(page);
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(`${r.method()} ${r.url()}`));
+  await context.setOffline(true);
+
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(page.getByText("Listening", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("changing-words")).toContainText(/\w/, { timeout: 10_000 });
+  await expect(note(page)).toHaveValue(/before Friday|for Friday/i, { timeout: 25_000 });
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+
+  const text = await note(page).inputValue();
+  expect(text).toMatch(/^Tomorrow morning I need to buy .*milk and bread/);
+  expect(text).not.toMatch(/ {2}/);
+  // Only the app's own files may be asked for: never an upload, never another address.
+  expect(requests.filter((r) => !/^GET (blob:)?http:\/\/localhost:4173\/[^?]*$/.test(r))).toEqual([]);
+
+  await page.waitForTimeout(600);
+  await page.reload(); // still offline: the app and the speech file open from this browser
+  await expect(note(page)).toHaveValue(text);
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled({ timeout: 15_000 });
+});
+
+test("the page may not connect to any other address", async ({ page }) => {
+  await page.goto("/");
+  const blocked = await page.evaluate(() => fetch("http://127.0.0.1:4173/").then(() => false, () => true));
+  expect(blocked).toBe(true);
+});
+
+test("typing while speaking keeps both, in place", async ({ page }) => {
+  await openWithEnglish(page);
+  await write(page, "Start. End.");
+  await note(page).press("Home");
+  for (let i = 0; i < 6; i++) await note(page).press("ArrowRight");
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
+  await note(page).evaluate((box: HTMLTextAreaElement) => {
+    box.focus();
+    box.setSelectionRange(0, 0);
+  });
+  await page.keyboard.type("List: ", { delay: 60 });
+  await expect(note(page)).toHaveValue(/Friday/, { timeout: 25_000 });
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(note(page)).toHaveValue(/^List: Start\. Tomorrow morning .*Friday\S* End\.$/s);
+
+  // Speaking again carries on from the same place, not from the end of the note.
+  await note(page).press("Control+Home");
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(note(page)).toHaveValue(/^Tomorrow .* List: Start\./s, { timeout: 15_000 });
+});
+
+test("opening another note while speaking keeps the words in the first note", async ({ page }) => {
+  await openWithEnglish(page);
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
+  await page.getByRole("button", { name: "New note" }).click();
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(note(page)).toBeHidden(); // the page for a new note, not the finished one
+  await page.getByRole("button", { name: "All notes" }).click();
+  await page.getByRole("button", { name: /^Tomorrow/ }).click();
+  await expect(note(page)).toHaveValue(/milk/);
+  await expect(page.getByRole("button", { name: /^Tomorrow.*\(recorded\)$/ })).toBeVisible();
+
+  // A typed note is not a recording, also when words are spoken into it later.
+  await page.getByRole("button", { name: "New note" }).click();
+  await write(page, "Typed.");
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: /^Typed\./ })).not.toContainText("(recorded)");
+});
+
+test("notes: search, pin, export, delete and undo", async ({ page }) => {
+  await page.goto("/");
+  await write(page, "Oʻtkan kunlar", "Kitoblar roʻyxati");
+  await page.getByRole("button", { name: "Pin note" }).click();
+  await page.getByRole("button", { name: "New note" }).click();
+  await write(page, "Отчёт на пятницу");
+
+  await expect(page.getByRole("button", { name: "All notes 2" })).toBeVisible();
+  await page.getByRole("button", { name: "All notes" }).click();
+  const items = page.getByRole("list", { name: "All notes" }).getByRole("listitem");
+  await expect(items).toHaveText(["Kitoblar roʻyxati", "Отчёт на пятницу"]);
+  await page.getByRole("searchbox", { name: "Search notes" }).fill("o'tkan");
+  await expect(items).toHaveText(["Kitoblar roʻyxati"]);
+  await items.first().getByRole("button").click();
+
+  const saving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export note" }).click();
+  await page.getByRole("menuitem", { name: /Markdown/ }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe("Kitoblar roʻyxati.md");
+  expect(await readFile(await file.path(), "utf8")).toBe("# Kitoblar roʻyxati\n\nOʻtkan kunlar\n");
+
+  await page.getByRole("searchbox", { name: "Search notes" }).fill("");
+  await page.getByRole("button", { name: "Delete note" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("“Kitoblar roʻyxati” will be deleted");
+  await page.getByRole("button", { name: "Keep" }).click();
+  await expect(items).toHaveText(["Kitoblar roʻyxati", "Отчёт на пятницу"]);
+  await page.getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(items).toHaveText(["Отчёт на пятницу"]);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(items).toHaveText(["Kitoblar roʻyxati", "Отчёт на пятницу"]);
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page.getByRole("button", { name: "All notes" }).click();
+  await expect(items).toHaveText(["Kitoblar roʻyxati", "Отчёт на пятницу"]);
+});
+
+test("a blocked microphone is explained", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("", "NotAllowedError"));
+  });
+  await openWithEnglish(page);
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(page.getByRole("alert")).toContainText("The microphone is blocked");
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+});
+
+test("on a phone the list of notes slides in and closes after a choice", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto("/");
+  await write(page, "First");
+  await page.getByRole("button", { name: /sidebar/i }).first().click();
+  await page.getByRole("button", { name: "New note" }).click();
+  await expect(page.getByRole("heading", { name: "New note" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "All notes" })).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("the source code can be found from the site", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Source code" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
+});
+
+test("the sidebar can be hidden, and stays hidden after a reload", async ({ page }) => {
+  await page.goto("/");
+  const list = page.getByText("All notes").first();
+  await expect(list).toBeInViewport();
+  await page.getByRole("button", { name: "Hide sidebar" }).click();
+  await expect(list).not.toBeInViewport();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "New note" })).toBeVisible();
+  await expect(list).not.toBeInViewport();
+  await page.getByRole("button", { name: "Show sidebar" }).click();
+  await expect(list).toBeInViewport();
+});
+
+test("the site opens in the browser's language, and another one can be chosen", async ({ browser }) => {
+  const page = await (await browser.newContext({ locale: "ru-RU" })).newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Новая заметка" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Настройки" }).click();
+  await page.getByRole("button", { name: "Язык сайта" }).click();
+  await page.getByRole("menuitemradio", { name: "Oʻzbekcha" }).click();
+  await page.getByRole("button", { name: "Yopish" }).click();
+  await expect(page.getByRole("button", { name: "Yangi eslatma" }).first()).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "uz");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Sozlamalar" })).toBeVisible();
+  // The spoken language is a separate choice.
+  await page.getByRole("combobox", { name: "Nutq tili" }).click();
+  await page.getByRole("option", { name: "English" }).click();
+  await expect(page.getByRole("button", { name: "Yangi eslatma" }).first()).toBeVisible();
+});
+
+test("each way to start a note has its own list", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("language", "en"));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /(notes|Videos|Recordings) ?\d$/ })).toHaveText(["All notes0", "Videos0", "Recordings0", "Tab notes0", "Text notes0"]);
+  await write(page, "First");
+  await page.waitForTimeout(600); // saved shortly after a change
+  // The same kinds of notes as the other ways make.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const request = indexedDB.open("voice-notepad");
+        request.onsuccess = () => {
+          const change = request.result.transaction("notes", "readwrite");
+          const note = { title: "", pinned: false, createdAt: 1, updatedAt: 1 };
+          change.objectStore("notes").put({ ...note, id: "recorded-1", body: "Spoken", recorded: true, updatedAt: 3 });
+          change.objectStore("notes").put({ ...note, id: "from-tab-1", body: "Heard", recorded: "tab", updatedAt: 2 });
+          change.objectStore("notes").put({ ...note, id: "of-video-1", body: "Filmed", videoId: "a-video-1" });
+          change.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  for (const [list, content] of [["All notes 4", ["First", "Spoken(recorded)", "Heard(from a tab)", "Filmed(from a video)"]], ["Videos 1", ["Filmed(from a video)"]], ["Recordings 1", ["Spoken(recorded)"]], ["Tab notes 1", ["Heard(from a tab)"]], ["Text notes 1", ["First"]]] as const) {
+    const name = list.replace(/ \d$/, "");
+    await page.getByRole("button", { name: list }).click();
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await expect(page.getByRole("list", { name }).getByRole("listitem")).toHaveText([...content]);
+    await page.getByRole("button", { name: "Back" }).click();
+  }
+  // A new note begun in a list starts in that way.
+  await page.getByRole("button", { name: "Tab notes" }).click();
+  await page.getByRole("button", { name: "Heard" }).click();
+  await expect(note(page)).toHaveValue("Heard");
+  await page.getByRole("button", { name: "New note" }).click();
+  await expect(page.getByRole("tab", { name: "Listen tab" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("the sidebar turns into the list of notes and back, also with the keyboard", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "All notes 0" })).toBeVisible();
+  await write(page, "First");
+  await page.getByRole("button", { name: "All notes 1" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Back" })).toBeFocused();
+  await expect(page.getByRole("list", { name: "All notes" }).getByRole("listitem")).toHaveText(["First"]);
+  await expect(page.getByRole("button", { name: "Videos" })).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "All notes 1" })).toBeFocused();
+  await page.getByRole("button", { name: "Videos 0" }).click();
+  await expect(page.getByText("Videos that you turn into text appear here.")).toBeVisible();
+});
+
+test("typed text is a note from the first letter, and deleting the last note starts a new one", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Text" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeDisabled();
+  await note(page).pressSequentially("Buy bread");
+  await expect(page.getByRole("button", { name: "All notes 1" })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.reload(); // without pressing Done
+  await expect(note(page)).toHaveValue("Buy bread");
+  await page.getByRole("button", { name: "New note" }).click();
+  await expect(note(page)).toHaveValue(""); // the Text page again, as last time, and empty
+  await page.getByRole("button", { name: "All notes" }).click();
+  await page.getByRole("button", { name: "Buy bread" }).click();
+  await page.getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("heading", { name: "New note" })).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(note(page)).toHaveValue("Buy bread");
+});
+
+test("the formatting buttons write Markdown, Undo works, and the preview shows the result", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Text" }).click();
+  await expect(page.getByRole("button", { name: "Preview" })).toBeDisabled();
+  await page.getByRole("button", { name: "Heading 1" }).click();
+  await page.keyboard.type("Trip\n");
+  await page.getByRole("button", { name: "Bulleted list" }).click();
+  await page.keyboard.type("milk\nbread\n\nbuy today"); // Enter carries the list on, and a second one ends it
+  await page.keyboard.press("ControlOrMeta+b");
+  await expect(note(page)).toHaveValue("# Trip\n- milk\n- bread\n\nbuy **today**");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(note(page)).toHaveValue("# Trip\n- milk\n- bread\n\nbuy today");
+  await page.getByRole("button", { name: "Bold" }).click();
+  await expect(page.getByRole("button", { name: "All notes 1" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Preview" }).click();
+  const preview = page.getByTestId("preview");
+  await expect(preview.getByRole("heading", { name: "Trip", level: 1 })).toBeVisible();
+  await expect(preview.getByRole("listitem")).toHaveText(["milk", "bread"]);
+  await expect(preview.locator("strong")).toHaveText("today");
+
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(note(page)).toHaveValue(/^# Trip\n/);
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(preview.locator("strong")).toHaveText("today");
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expect(note(page)).toHaveValue(/buy \*\*today\*\*$/);
+  await page.getByRole("button", { name: "All notes" }).click();
+  await expect(page.getByRole("list", { name: "All notes" }).getByRole("listitem")).toHaveText(["Trip"]);
+});
+
+test("HTML and pictures in a note stay harmless", async ({ page }) => {
+  await page.goto("/");
+  await write(page, '<img src="x" onerror="document.title=1"> ![photo](https://example.com/a.png) [bad](javascript:alert(1))');
+  await page.getByRole("button", { name: "Preview" }).click();
+  const preview = page.getByTestId("preview");
+  await expect(preview).toContainText("photo");
+  await expect(preview.locator("img")).toHaveCount(0);
+  await expect(preview.getByText("bad")).not.toHaveAttribute("href", /javascript/);
+});
+
+test("the microphone's sound is cleaned, but a video playing on this computer is not taken out of it", async ({ page }) => {
+  await openWithEnglish(page);
+  await page.evaluate(() => {
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (wanted) => {
+      const stream = await open(wanted);
+      Object.assign(window, { sound: stream.getAudioTracks()[0]!.getSettings() });
+      return stream;
+    };
+  });
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(page.getByText("Listening", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { sound: MediaTrackSettings }).sound)).toMatchObject({
+    echoCancellation: false,
+    noiseSuppression: true,
+    autoGainControl: true,
+  });
+});
