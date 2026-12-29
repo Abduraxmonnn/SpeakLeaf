@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { dayOf, journalOf, startOf } from "../src/notes/journal";
+import { dayOf, factsOf, journalOf, linesOf, monthDays } from "../src/notes/journal";
 import { createNote } from "../src/notes/notes";
 import type { Video } from "../src/storage/database";
 
@@ -17,8 +17,18 @@ it("puts everything on the day on which it began, in order", () => {
   expect(journal.get(at(29, 0))!.map((entry) => entry.note)).toEqual([next]);
 });
 
-it("shows the first words without signs", () => {
-  expect(startOf({ time: 0, note: note(0, "# Trip\n\n- [x] **milk**\n- bread") })).toBe("Trip milk bread");
-  expect(startOf({ time: 0, video })).toBe("Hello there.");
-  expect(startOf({ time: 0, note: note(0, "word ".repeat(200)) })).toHaveLength(300);
+it("shows the first lines without signs, and counts words and tasks", () => {
+  const trip = { time: 0, note: note(0, "# Trip\n\n- [x] **milk**\n- [ ] Oʻzbek non\n- [link](https://a.uz/b)") };
+  expect(linesOf(trip)).toBe("Trip\n☑\uFE0E milk\n☐ Oʻzbek non\nlink");
+  expect(factsOf(trip)).toEqual({ words: 5, tasks: 2, done: 1 });
+  expect(linesOf({ time: 0, video })).toBe("Hello there.");
+  expect(factsOf({ time: 0, video })).toEqual({ words: 2, tasks: 0, done: 0 });
+});
+
+it("fills the weeks of a month from Monday to Sunday", () => {
+  const december = monthDays(at(29, 10));
+  expect(december).toHaveLength(35);
+  expect(december[0]).toBe(new Date(2026, 10, 30).getTime());
+  expect(december.at(-1)).toBe(new Date(2027, 0, 3).getTime());
+  expect(monthDays(new Date(2027, 1, 10).getTime())).toHaveLength(28); // begins on a Monday
 });

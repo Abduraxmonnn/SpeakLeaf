@@ -8,7 +8,7 @@ export const en = {
   longDate: (time: number) => longDate.format(time),
   shortDate: (time: number) => shortDate.format(time),
   monthOf: (time: number) => month.format(time),
-  weekday: (time: number) => weekday.format(time).slice(0, 2),
+  weekday: (time: number) => weekday.format(time),
 
   // Used in several places
   cancel: "Cancel",
@@ -107,12 +107,14 @@ export const en = {
 
   // The calendar
   calendar: "Calendar",
-  calendarHint: "Choose a day to see what you wrote and recorded. Days with something in them have a dot.",
   today: "Today",
   nextMonth: "Next month",
   previousMonth: "Previous month",
-  dayWith: (date: string, n: number) => (n ? `${date}, ${count(n, "item", "items")}` : date),
-  emptyDay: "Nothing was written or recorded on this day.",
+  items: (n: number) => count(n, "item", "items"),
+  more: (n: number) => `${n} more…`,
+  words: (n: number) => count(n, "word", "words"),
+  tasksDone: (done: number, all: number) => `${done} of ${all} done`,
+  changedOn: (date: string) => `Changed on ${date}`,
 
   // The trash
   trash: "Trash",

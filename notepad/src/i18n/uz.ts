@@ -109,12 +109,14 @@ export const uz: Texts = {
   closeOtherTabs: "Davom etish uchun SpeakLeaf ochilgan boshqa oynalarni yoping.",
 
   calendar: "Taqvim",
-  calendarHint: "Qaysi kuni nima yozganingizni koʻrish uchun kunni tanlang. Yozuvi bor kunlarda nuqta turadi.",
   today: "Bugun",
   nextMonth: "Keyingi oy",
   previousMonth: "Oldingi oy",
-  dayWith: (date, n) => (n ? `${date}, ${n} ta yozuv` : date),
-  emptyDay: "Bu kuni hech narsa yozilmagan.",
+  items: (n) => `${n} ta yozuv`,
+  more: (n) => `yana ${n} ta…`,
+  words: (n) => `${n} ta soʻz`,
+  tasksDone: (done, all) => `${all} tadan ${done} tasi bajarilgan`,
+  changedOn: (date) => `${date} kuni oʻzgartirilgan`,
 
   trash: "Savat",
   trashHint: "Oʻchirilgan eslatmalar shu yerda 30 kun turadi. Keyin butunlay oʻchadi.",

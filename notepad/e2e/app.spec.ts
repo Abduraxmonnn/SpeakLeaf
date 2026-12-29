@@ -470,24 +470,29 @@ test("the calendar shows what was written on a day", async ({ page }) => {
   await page.reload();
 
   await page.getByRole("button", { name: "Calendar" }).click();
-  const items = page.getByRole("region").getByRole("listitem");
-  await expect(page.getByRole("heading", { name: "Tuesday, 29 December 2026" })).toBeVisible();
-  await expect(items).toHaveText(["Today's notePlans10:30"]);
+  await expect(page.getByRole("heading", { name: "December 2026" })).toContainText("3 items");
   await expect(page.getByRole("button", { name: "Next month" })).toBeDisabled();
-  await page.getByRole("button", { name: "Monday, 28 December 2026, 2 items" }).click();
-  await expect(items).toHaveText(["talk.mp4Hello.09:05", "Evening thoughts(recorded)21:40"]);
-  await page.getByRole("button", { name: "Sunday, 27 December 2026", exact: true }).click();
-  await expect(page.getByText("Nothing was written or recorded on this day.")).toBeVisible();
+  const items = page.getByRole("dialog").getByRole("listitem");
+  await page.getByRole("button", { name: "Monday, 28 December 2026, 2 items" }).click({ position: { x: 60, y: 15 } });
+  await expect(items).toHaveCount(2);
+  await expect(items.first()).toContainText("talk.mp409:05Hello.1 word");
+  await expect(items.last()).toContainText("Recordings21:40Evening thoughts");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Previous month" }).click();
-  await expect(page.getByText("November 2026")).toBeVisible();
-  await page.getByRole("button", { name: "Tuesday, 3 November 2026, 1 item" }).click();
-  await items.getByRole("button", { name: /Old/ }).click();
+  await expect(page.getByRole("heading", { name: "November 2026" })).toBeVisible();
+  await page.getByRole("button", { name: "Old", exact: true }).click(); // a note inside its day opens at once
   await expect(note(page)).toHaveValue("Old");
-  await page.getByRole("button", { name: "Calendar" }).click(); // still on that day
-  await expect(items).toHaveCount(1);
+  await page.getByRole("button", { name: "Calendar" }).click(); // still in that month
   await page.getByRole("button", { name: "Today" }).click();
-  await expect(items).toHaveText(["Today's notePlans10:30"]);
+
+  // On a phone the days show only colours, and open the same way.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.getByRole("button", { name: "Today's note", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Tuesday, 29 December 2026, 1 item" }).click();
+  await items.getByRole("button").click();
+  await expect(note(page)).toHaveValue("Plans");
 });
 
 test("the lists under All notes can be collapsed, and stay so after a reload", async ({ page }) => {

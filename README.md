@@ -79,7 +79,8 @@ To find an older note, press **All notes** on the left. Below it are separate li
 **Videos**, **Recordings**, **Tab notes** and **Text notes**. The arrow at the top takes you back to the menu.
 To hide these lists or show them again, press the small arrow beside **All notes**.
 
-To see what you wrote and recorded on a certain day, press **Calendar** and choose the day. Days with something in them have a dot.
+To see what you wrote and recorded on a certain day, press **Calendar**. It shows a whole month with your notes inside the
+days, and each kind has its own colour. Click a note to open it, or click its day to read more about everything from that day.
 A note stays on the day you started it, also when you add to it later.
 
 Deleted notes go to **Trash**, at the bottom left, and stay there for 30 days. Open one and press **Restore** to get it back.

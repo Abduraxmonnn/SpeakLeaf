@@ -9,7 +9,6 @@ import { CopyIcon, ExportIcon, PushPinIcon, PushPinSlashIcon, TrashIcon, VideoCa
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTexts } from "./i18n";
 import { exportNote, isBlank, nameOf } from "./notes/notes";
-import { dayOf } from "./notes/journal";
 import { useNotes } from "./notes/useNotes";
 import { useTrash } from "./notes/useTrash";
 import { LANGUAGES } from "./speech/files";
@@ -98,7 +97,7 @@ export function App() {
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [page, setPage] = useState<"new" | "notes" | "video" | "trash" | "calendar" | null>(null);
-  const [day, setDay] = useState(() => dayOf(Date.now())); // the day that the calendar shows
+  const [month, setMonth] = useState(() => Date.now()); // the month that the calendar shows
   const [trashedId, setTrashedId] = useState(""); // the deleted note on the page
   const [chosenWay, setWay] = useSetting("newNote", "record");
   const way = WAYS.find((w) => w === chosenWay) ?? "record";
@@ -336,7 +335,7 @@ export function App() {
         />
       )}
       {page === "calendar" && (
-        <CalendarView notes={notes} videos={video.saved} day={day} onDay={setDay} onOpen={showNote} onOpenVideo={openVideo} folder={folder} />
+        <CalendarView notes={notes} videos={video.saved} month={month} onMonth={setMonth} onOpen={showNote} onOpenVideo={openVideo} folder={folder} />
       )}
       {page === "trash" && thrown && (
         <TrashView

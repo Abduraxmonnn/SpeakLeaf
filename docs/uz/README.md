@@ -81,7 +81,9 @@ Eski eslatmani topish uchun chap tomonda **Barcha eslatmalar** tugmasini bosing.
 roʻyxatlar bor: **Videolar**, **Ovozli yozuvlar**, **Tab yozuvlari** va **Matnlar**. Yuqoridagi strelka menyuga qaytaradi.
 Bu roʻyxatlarni yigʻish yoki yoyish uchun **Barcha eslatmalar** yonidagi kichik strelkani bosing.
 
-Maʼlum bir kuni nima yozganingizni koʻrish uchun **Taqvim** ni bosing va kunni tanlang. Yozuvi bor kunlarda nuqta turadi.
+Maʼlum bir kuni nima yozganingizni koʻrish uchun **Taqvim** ni bosing. U butun oyni koʻrsatadi, eslatmalar
+kunlar ichida turadi va har bir turning oʻz rangi bor. Ochish uchun eslatmani, oʻsha kungi hamma yozuvlarni batafsil koʻrish uchun
+kunning oʻzini bosing.
 Eslatmaga keyin qoʻshimcha qilsangiz ham, u boshlangan kunida qoladi.
 
 Oʻchirilgan eslatmalar chap pastdagi **Savat** ga tushadi va u yerda 30 kun turadi. Eslatmani qaytarish uchun uni
