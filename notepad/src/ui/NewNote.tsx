@@ -15,7 +15,7 @@ import { LanguageSelect } from "./LanguageSelect";
 import { MarkdownView } from "./MarkdownView";
 import { type Caret, type EditorHandle, NoteEditor } from "./NoteEditor";
 import { Problem } from "./Problem";
-import { Recorder } from "./Recorder";
+import { type Pause, Recorder } from "./Recorder";
 import { ShowSidebar } from "./ShowSidebar";
 import { Uploader } from "./Uploader";
 
@@ -37,6 +37,7 @@ interface Props {
   onSmallWindow?: () => void;
   caret: RefObject<Caret | null>;
   onSpeak: () => void;
+  pause: Pause;
   /** What has been typed here so far. It is saved as a note from the first letter. */
   text: string;
   onText: (text: string) => void;
@@ -44,7 +45,7 @@ interface Props {
 }
 
 /** The ways to begin a note: from a video or recording, by speaking, from the sound of a tab, or by typing. */
-export function NewNote({ way, onWay, language, onLanguage, folder, video, onFile, onShowVideo, speech, onSmallWindow, caret, onSpeak, text, onText, onDone }: Props) {
+export function NewNote({ way, onWay, language, onLanguage, folder, video, onFile, onShowVideo, speech, onSmallWindow, caret, onSpeak, pause, text, onText, onDone }: Props) {
   const t = useTexts();
   const editor = useRef<EditorHandle>(null);
   const [previewing, setPreview] = useState(false);
@@ -109,7 +110,7 @@ export function NewNote({ way, onWay, language, onLanguage, folder, video, onFil
         {(way === "record" || way === "listen") && (
           <>
             <Problem text={speech.problem} onClose={speech.dismissProblem} />
-            <Recorder key={way} source={way === "listen" ? "tab" : "microphone"} speech={speech} language={language} languageSelect={languageSelect} caret={caret} onSpeak={onSpeak} onSmallWindow={onSmallWindow} />
+            <Recorder key={way} source={way === "listen" ? "tab" : "microphone"} speech={speech} language={language} languageSelect={languageSelect} caret={caret} onSpeak={onSpeak} pause={pause} onSmallWindow={onSmallWindow} />
           </>
         )}
         {way === "text" && (

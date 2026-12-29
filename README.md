@@ -62,7 +62,9 @@ This changes the buttons and messages. The language you speak is chosen on the p
 3. If the page says **Get speech file**, press it once and wait.
 4. Press the microphone. If the browser asks to use it, allow it.
 5. Talk. Grey words may still change. Black words are finished.
-6. Press **Stop** (the square). Your note opens.
+6. To stop for a while, press **Pause**. The microphone goes off, and you can correct the text. Press **Continue** to go on
+   in the same note.
+7. Press **Stop** (the square). Your note opens.
 
 Everything is saved by itself, and you can correct words while you talk. To add to a note later, open it, click the place
 where the new words should go, and press the blue **Speak** button.

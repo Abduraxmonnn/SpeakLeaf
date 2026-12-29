@@ -62,7 +62,9 @@ bosing. Bu tugmalar va xabarlar tilini oʻzgartiradi. Qaysi tilda gapirishingiz 
 3. Sahifada **Nutq faylini yuklab olish** tugmasi chiqsa, uni bir marta bosib, kuting.
 4. Mikrofonni bosing. Brauzer undan foydalanishga ruxsat soʻrasa, ruxsat bering.
 5. Gapiring. Kulrang soʻzlar hali oʻzgarishi mumkin. Qora soʻzlar tayyor.
-6. **Toʻxtatish** tugmasini (kvadratni) bosing. Eslatmangiz ochiladi.
+6. Biroz toʻxtash uchun **Pauza** tugmasini bosing. Mikrofon oʻchadi, matnni tuzatishingiz mumkin. Shu eslatmada davom
+   etish uchun **Davom etish** tugmasini bosing.
+7. **Toʻxtatish** tugmasini (kvadratni) bosing. Eslatmangiz ochiladi.
 
 Hammasi oʻzi saqlanadi, soʻzlarni gapirayotganda ham tuzatish mumkin. Eslatmaga keyin qoʻshimcha qilish uchun uni oching,
 yangi soʻzlar turadigan joyni bosing va koʻk **Gapirish** tugmasini bosing.

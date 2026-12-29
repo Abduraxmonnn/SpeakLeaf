@@ -331,3 +331,53 @@ test("the microphone's sound is cleaned, but a video playing on this computer is
     autoGainControl: true,
   });
 });
+
+test("a recording can pause, with the microphone off, and go on in the same note", async ({ page }) => {
+  await page.addInitScript(() => {
+    const tracks: MediaStreamTrack[] = [];
+    Object.assign(window, { liveTracks: () => tracks.filter((track) => track.readyState === "live").length });
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (options) => {
+      const stream = await open(options);
+      tracks.push(...stream.getTracks());
+      return stream;
+    };
+  });
+  const live = () => page.evaluate(() => (window as unknown as { liveTracks: () => number }).liveTracks());
+  await openWithEnglish(page);
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
+  expect(await live()).toBe(1);
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New note" })).toBeVisible(); // still the same page
+  expect(await live()).toBe(0);
+  const time = await page.getByRole("timer").textContent();
+  await note(page).fill("Corrected.");
+  await page.waitForTimeout(1500);
+  expect(await page.getByRole("timer").textContent()).toBe(time);
+
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(note(page)).toHaveValue(/^Corrected\. \w+/, { timeout: 25_000 });
+  await expect(page.getByRole("timer")).not.toHaveText(time!);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  const text = await note(page).inputValue();
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("button", { name: "Delete note" })).toBeVisible(); // the note is open
+  await expect(note(page)).toHaveValue(text);
+  await expect(page.getByRole("button", { name: "Recordings 1" })).toBeVisible();
+
+  // Leaving during a pause keeps the note, and the next recording is a new one.
+  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(note(page)).toHaveValue(/\w+/, { timeout: 25_000 });
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  await page.getByRole("button", { name: "New note" }).click();
+  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(page.getByRole("timer")).toHaveText("0:00");
+  await expect(page.getByRole("button", { name: "Recordings 2" })).toBeVisible();
+});

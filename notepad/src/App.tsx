@@ -120,8 +120,16 @@ export function App() {
 
   // A new recording: once it has ended, its note opens.
   const recording = useRef<{ id: string; heard: boolean } | null>(null);
+  // A pause ends the listening, which also lets go of the microphone, but the note stays here for more.
+  const [paused, setPaused] = useState(false);
+  const pause = () => {
+    setPaused(true);
+    void speech.stop();
+  };
   const record = () => {
     caret.current = null;
+    const going = paused && latest.current.find((n) => n.id === recording.current?.id);
+    if (going) return void speech.start(going.id, going.body, going.body.length);
     const id = add();
     recording.current = { id, heard: false };
     recorded.current = { id, by: from === "tab" ? "tab" : true };
@@ -129,10 +137,9 @@ export function App() {
     if (from === "tab" && small.supported) void small.open(); // the same click may open both
   };
   const { status: speechStatus, reportNothingHeard } = speech;
-  useEffect(() => {
+  const finishRecording = useCallback(() => {
+    setPaused(false);
     if (!recording.current) return;
-    if (speechStatus === "listening") recording.current.heard = true;
-    if (speechStatus !== "ready") return;
     const { id, heard } = recording.current;
     recording.current = null;
     const note = latest.current.find((n) => n.id === id);
@@ -140,7 +147,14 @@ export function App() {
       setPage("notes");
       if (note.recorded === "tab" && !note.link) setLinkingId(id);
     } else if (heard) reportNothingHeard();
-  }, [speechStatus, reportNothingHeard, latest]);
+  }, [reportNothingHeard, latest]);
+  useEffect(() => {
+    if (!recording.current) return;
+    if (speechStatus === "listening") {
+      recording.current.heard = true;
+      setPaused(false);
+    } else if (speechStatus === "ready" && !paused) finishRecording();
+  }, [speechStatus, paused, finishRecording]);
 
   const speak = () => {
     if (!open) return;
@@ -153,6 +167,7 @@ export function App() {
   // Speaking belongs to one note, so it ends (and is saved) before another note opens.
   const afterSpeech = (action: () => void) => {
     recording.current = null;
+    setPaused(false);
     void speech.stop().then(action);
   };
 
@@ -228,7 +243,7 @@ export function App() {
         dark={mode === "dark"}
         onOpen={(id) => {
           setPage("notes");
-          if (id !== open.id) afterSpeech(() => openNote(id));
+          if (id !== open.id || paused) afterSpeech(() => openNote(id));
         }}
         onNew={(next) => afterSpeech(() => startNew(next))}
         onOpenVideo={(saved) => afterSpeech(() => openVideo(saved))}
@@ -256,6 +271,7 @@ export function App() {
           onSmallWindow={small.supported && !small.window ? small.open : undefined}
           caret={caret}
           onSpeak={record}
+          pause={{ on: paused, text: open.body, start: pause, finish: finishRecording, onText: (body) => saveSpoken(open.id, body) }}
           text={draft?.body ?? ""}
           onText={(body) => (draft ? change(draft.id, { body }) : setDraftId(add({ body })))}
           onDone={() => setPage("notes")}
