@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix notepad && npm ci --prefix website",
+  "buildCommand": "npm run build --prefix notepad && npm run build --prefix website && cp -R notepad/dist website/dist/note",
+  "outputDirectory": "website/dist",
+  "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/note/(.*)",
+      "headers": [
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+        { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" }
+      ]
+    }
+  ]
+}
