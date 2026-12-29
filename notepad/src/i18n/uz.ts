@@ -32,6 +32,8 @@ export const uz: Texts = {
   recordings: "Ovozli yozuvlar",
   tabNotes: "Tab yozuvlari",
   textNotes: "Matnlar",
+  collapseLists: "Roʻyxatlarni yigʻish",
+  expandLists: "Roʻyxatlarni yoyish",
   newNote: "Yangi eslatma",
   searchNotes: "Eslatmalarni qidirish",
   noNotes: "Eslatmalaringiz shu yerda turadi.",

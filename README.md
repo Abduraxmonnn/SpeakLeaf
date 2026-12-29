@@ -77,6 +77,7 @@ to see how the note looks. In a checklist, click a box to tick it, while you wri
 
 To find an older note, press **All notes** on the left. Below it are separate lists:
 **Videos**, **Recordings**, **Tab notes** and **Text notes**. The arrow at the top takes you back to the menu.
+To hide these lists or show them again, press the small arrow beside **All notes**.
 
 To see what you wrote and recorded on a certain day, press **Calendar** and choose the day. Days with something in them have a dot.
 A note stays on the day you started it, also when you add to it later.

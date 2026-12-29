@@ -489,3 +489,21 @@ test("the calendar shows what was written on a day", async ({ page }) => {
   await page.getByRole("button", { name: "Today" }).click();
   await expect(items).toHaveText(["Today's notePlans10:30"]);
 });
+
+test("the lists under All notes can be collapsed, and stay so after a reload", async ({ page }) => {
+  await page.goto("/");
+  const recordings = page.getByRole("button", { name: "Recordings" });
+  const calendar = page.getByRole("button", { name: "Calendar" });
+  await expect(recordings).toBeVisible();
+  const before = (await calendar.boundingBox())!.y;
+  await page.getByRole("button", { name: "Collapse lists" }).click();
+  await expect(recordings).toHaveCount(0); // also out of reach of the keyboard
+  await expect.poll(async () => (await calendar.boundingBox())!.y).toBeLessThan(before - 100);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "All notes" })).toBeVisible();
+  await expect(recordings).toHaveCount(0);
+  await page.getByRole("button", { name: "Expand lists" }).click();
+  await expect.poll(async () => (await calendar.boundingBox())!.y).toBe(before);
+  await recordings.click();
+  await expect(page.getByRole("heading", { name: "Recordings" })).toBeVisible();
+});

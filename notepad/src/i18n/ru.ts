@@ -32,6 +32,8 @@ export const ru: Texts = {
   recordings: "Записи голоса",
   tabNotes: "Из вкладок",
   textNotes: "Тексты",
+  collapseLists: "Свернуть списки",
+  expandLists: "Развернуть списки",
   newNote: "Новая заметка",
   searchNotes: "Поиск заметок",
   noNotes: "Здесь появятся ваши заметки.",

@@ -27,6 +27,8 @@ export const en = {
   recordings: "Recordings",
   tabNotes: "Tab notes",
   textNotes: "Text notes",
+  collapseLists: "Collapse lists",
+  expandLists: "Expand lists",
   newNote: "New note",
   searchNotes: "Search notes",
   noNotes: "Your notes appear here.",

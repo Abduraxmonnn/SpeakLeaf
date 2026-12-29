@@ -79,6 +79,7 @@ Vazifalar roʻyxatida bajarilgan ishni belgilash uchun uning katakchasini bosing
 
 Eski eslatmani topish uchun chap tomonda **Barcha eslatmalar** tugmasini bosing. Uning ostida alohida
 roʻyxatlar bor: **Videolar**, **Ovozli yozuvlar**, **Tab yozuvlari** va **Matnlar**. Yuqoridagi strelka menyuga qaytaradi.
+Bu roʻyxatlarni yigʻish yoki yoyish uchun **Barcha eslatmalar** yonidagi kichik strelkani bosing.
 
 Maʼlum bir kuni nima yozganingizni koʻrish uchun **Taqvim** ni bosing va kunni tanlang. Yozuvi bor kunlarda nuqta turadi.
 Eslatmaga keyin qoʻshimcha qilsangiz ham, u boshlangan kunida qoladi.

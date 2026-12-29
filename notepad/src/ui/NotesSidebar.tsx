@@ -7,6 +7,7 @@ import {
   BrowserIcon,
   CalendarDotsIcon,
   CardsThreeIcon,
+  CaretDownIcon,
   FilmStripIcon,
   GearSixIcon,
   GithubLogoIcon,
@@ -22,7 +23,7 @@ import {
   UploadSimpleIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTexts } from "../i18n";
 import { isBlank, kindOf, nameOf, searchNotes, sortNotes } from "../notes/notes";
 import { canListenToTab } from "../speech/tab";
@@ -74,6 +75,8 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
   const [list, setList] = useState<List>("notes");
   const [query, setQuery] = useState("");
   const [emptying, setEmptying] = useState(false);
+  const [lists, setLists] = useSetting("lists", "open");
+  const expanded = lists === "open";
   const { open, setOpenMobile } = useSidebar();
   const [, remember] = useSetting("sidebar", "open");
   useEffect(() => remember(open ? "open" : "closed"), [open, remember]);
@@ -136,11 +139,39 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
             </Button>
             <Sidebar.Menu className="mt-3 gap-1">
               {/* "All notes" holds what the lists below it hold, so it looks different from them. */}
-              {LISTS.filter(({ id }) => id !== "tab" || canListenToTab || counts.tab > 0).map(({ id, icon, name }) => (
-                <MenuRow key={id} ref={id === list ? row : undefined} icon={icon} active={id === current} count={counts[id]} main={id === "notes"} onClick={() => show(id)}>
-                  {t[name]}
-                </MenuRow>
-              ))}
+              <MenuRow
+                ref={list === "notes" ? row : undefined}
+                icon={CardsThreeIcon}
+                active={current === "notes" || (!expanded && current !== undefined && current !== "trash")}
+                count={counts.notes}
+                main
+                onClick={() => show("notes")}
+                beside={
+                  <Button
+                    variant="ghost"
+                    shape="square"
+                    icon={<CaretDownIcon size={18} className={`transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />}
+                    aria-label={expanded ? t.collapseLists : t.expandLists}
+                    title={expanded ? t.collapseLists : t.expandLists}
+                    aria-controls="lists"
+                    onClick={() => setLists(expanded ? "closed" : "open")}
+                  />
+                }
+              >
+                {t.allNotes}
+              </MenuRow>
+              <Sidebar.MenuItem
+                id="lists"
+                className={`grid transition-[grid-template-rows,opacity,visibility] duration-200 motion-reduce:transition-none ${expanded ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr] opacity-0"}`}
+              >
+                <Sidebar.Menu className="min-h-0 gap-1 overflow-hidden">
+                  {LISTS.filter(({ id }) => id !== "notes" && (id !== "tab" || canListenToTab || counts.tab > 0)).map(({ id, icon, name }) => (
+                    <MenuRow key={id} ref={id === list ? row : undefined} icon={icon} active={id === current} count={counts[id]} onClick={() => show(id)}>
+                      {t[name]}
+                    </MenuRow>
+                  ))}
+                </Sidebar.Menu>
+              </Sidebar.MenuItem>
               <MenuRow icon={CalendarDotsIcon} active={Boolean(shown.calendar)} apart onClick={choose(onCalendar)}>
                 {t.calendar}
               </MenuRow>
@@ -275,19 +306,21 @@ interface MenuRowProps {
   main?: boolean;
   /** Has some space above it. */
   apart?: boolean;
+  /** A button at the right of the row. */
+  beside?: ReactNode;
   onClick: () => void;
   children: string;
 }
 
-function MenuRow({ ref, icon: Icon, active, count, main = false, apart = false, onClick, children }: MenuRowProps) {
+function MenuRow({ ref, icon: Icon, active, count, main = false, apart = false, beside, onClick, children }: MenuRowProps) {
   return (
-    <Sidebar.MenuItem className={main ? "mb-3" : apart ? "mt-3" : undefined}>
+    <Sidebar.MenuItem className={main ? "mb-2 flex items-center gap-1" : apart ? "mt-3" : undefined}>
       <Sidebar.MenuButton
         ref={ref}
         active={active}
         icon={<Icon size={main ? 24 : 20} weight={main ? "fill" : "regular"} className={`shrink-0 ${main ? "text-kumo-link" : ""}`} />}
         onClick={onClick}
-        className={`rounded-xl text-base ${main ? "min-h-13 border border-kumo-line font-semibold shadow-xs" : "min-h-10 font-normal"}`}
+        className={`rounded-xl text-base ${main ? "min-h-13 min-w-0 flex-1 border border-kumo-line font-semibold shadow-xs" : "min-h-10 font-normal"}`}
       >
         {children}
         {main ? (
@@ -298,6 +331,7 @@ function MenuRow({ ref, icon: Icon, active, count, main = false, apart = false, 
           count !== undefined && <span className="ml-auto text-sm tabular-nums text-kumo-subtle">{count}</span>
         )}
       </Sidebar.MenuButton>
+      {beside}
     </Sidebar.MenuItem>
   );
 }
