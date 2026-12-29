@@ -117,8 +117,20 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
   return (
     <Sidebar aria-label={t.notes}>
       <Sidebar.Header className="border-b-0 px-5 pt-2">
-        <Logo size={26} />
-        <span className="ml-1.5 text-lg font-semibold">SpeakLeaf</span>
+        {/* The way home: the page where a video or recording can be uploaded, with the menu beside it. */}
+        <button
+          type="button"
+          title={`${t.newNote}: ${t.upload}`}
+          onClick={choose(() => {
+            setQuery("");
+            setView("menu");
+            onUpload();
+          })}
+          className="-mx-1 flex cursor-pointer items-center gap-1.5 rounded px-1 outline-none focus-visible:ring-2 focus-visible:ring-kumo-focus"
+        >
+          <Logo size={26} />
+          <span className="text-lg font-semibold">SpeakLeaf</span>
+        </button>
         <a
           href={SOURCE_CODE}
           target="_blank"

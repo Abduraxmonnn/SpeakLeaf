@@ -15,7 +15,7 @@ async function openWithEnglish(page: Page) {
   await page.addInitScript(() => localStorage.setItem("language", "en"));
   await page.goto("/");
   await page.getByRole("button", { name: /Get speech file/ }).click();
-  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeEnabled({ timeout: 30_000 });
 }
 
 test("speech becomes a saved note, offline, and nothing is sent", async ({ page, context }) => {
@@ -24,12 +24,12 @@ test("speech becomes a saved note, offline, and nothing is sent", async ({ page,
   context.on("request", (r) => requests.push(`${r.method()} ${r.url()}`));
   await context.setOffline(true);
 
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(page.getByText("Listening", { exact: true })).toBeVisible();
   await expect(page.getByTestId("changing-words")).toContainText(/\w/, { timeout: 10_000 });
   await expect(note(page)).toHaveValue(/before Friday|for Friday/i, { timeout: 25_000 });
   await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeEnabled();
 
   const text = await note(page).inputValue();
   expect(text).toMatch(/^Tomorrow morning I need to buy .*milk and bread/);
@@ -40,7 +40,7 @@ test("speech becomes a saved note, offline, and nothing is sent", async ({ page,
   await page.waitForTimeout(600);
   await page.reload(); // still offline: the app and the speech file open from this browser
   await expect(note(page)).toHaveValue(text);
-  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeEnabled({ timeout: 15_000 });
 });
 
 test("the page may not connect to any other address", async ({ page }) => {
@@ -54,7 +54,7 @@ test("typing while speaking keeps both, in place", async ({ page }) => {
   await write(page, "Start. End.");
   await note(page).press("Home");
   for (let i = 0; i < 6; i++) await note(page).press("ArrowRight");
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
   await note(page).evaluate((box: HTMLTextAreaElement) => {
     box.focus();
@@ -63,21 +63,21 @@ test("typing while speaking keeps both, in place", async ({ page }) => {
   await page.keyboard.type("List: ", { delay: 60 });
   await expect(note(page)).toHaveValue(/Friday/, { timeout: 25_000 });
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeEnabled();
   await expect(note(page)).toHaveValue(/^List: Start\. Tomorrow morning .*Friday\S* End\.$/s);
 
   // Speaking again carries on from the same place, not from the end of the note.
   await note(page).press("Control+Home");
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(note(page)).toHaveValue(/^Tomorrow .* List: Start\./s, { timeout: 15_000 });
 });
 
 test("opening another note while speaking keeps the words in the first note", async ({ page }) => {
   await openWithEnglish(page);
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
   await page.getByRole("button", { name: "New note" }).click();
-  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeEnabled();
   await expect(note(page)).toBeHidden(); // the page for a new note, not the finished one
   await page.getByRole("button", { name: "All notes" }).click();
   await page.getByRole("button", { name: /^Tomorrow/ }).click();
@@ -87,7 +87,7 @@ test("opening another note while speaking keeps the words in the first note", as
   // A typed note is not a recording, also when words are spoken into it later.
   await page.getByRole("button", { name: "New note" }).click();
   await write(page, "Typed.");
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
   await expect(page.getByRole("button", { name: /^Typed\./ })).not.toContainText("(recorded)");
 });
@@ -135,9 +135,9 @@ test("a blocked microphone is explained", async ({ page }) => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("", "NotAllowedError"));
   });
   await openWithEnglish(page);
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("The microphone is blocked");
-  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeEnabled();
 });
 
 test("on a phone the list of notes slides in and closes after a choice", async ({ page }) => {
@@ -323,7 +323,7 @@ test("the microphone's sound is cleaned, but a video playing on this computer is
       return stream;
     };
   });
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(page.getByText("Listening", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { sound: MediaTrackSettings }).sound)).toMatchObject({
     echoCancellation: false,
@@ -345,7 +345,7 @@ test("a recording can pause, with the microphone off, and go on in the same note
   });
   const live = () => page.evaluate(() => (window as unknown as { liveTracks: () => number }).liveTracks());
   await openWithEnglish(page);
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(note(page)).toHaveValue(/milk/, { timeout: 15_000 });
   expect(await live()).toBe(1);
 
@@ -372,12 +372,12 @@ test("a recording can pause, with the microphone off, and go on in the same note
 
   // Leaving during a pause keeps the note, and the next recording is a new one.
   await page.getByRole("button", { name: "New note" }).click();
-  await page.getByRole("button", { name: "Speak" }).click();
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await expect(note(page)).toHaveValue(/\w+/, { timeout: 25_000 });
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
   await page.getByRole("button", { name: "New note" }).click();
-  await expect(page.getByRole("button", { name: "Speak" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Speak", exact: true })).toBeEnabled();
   await expect(page.getByRole("timer")).toHaveText("0:00");
   await expect(page.getByRole("button", { name: "Recordings 2" })).toBeVisible();
 });
@@ -506,4 +506,14 @@ test("the lists under All notes can be collapsed, and stay so after a reload", a
   await expect.poll(async () => (await calendar.boundingBox())!.y).toBe(before);
   await recordings.click();
   await expect(page.getByRole("heading", { name: "Recordings" })).toBeVisible();
+});
+
+test("the logo leads to the page for uploading", async ({ page }) => {
+  await page.goto("/");
+  await write(page, "Buy bread");
+  await page.getByRole("button", { name: "All notes" }).click();
+  await page.getByRole("button", { name: "SpeakLeaf" }).click();
+  await expect(page.getByRole("heading", { name: "New note" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Upload" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "All notes 1" })).toBeVisible(); // the menu is back, and the note is kept
 });
