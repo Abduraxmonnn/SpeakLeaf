@@ -44,6 +44,11 @@ Vercel makes both projects into one site, as `vercel.json` says: it builds each,
 of the website. In the Vercel project, **Root Directory** must be empty, so that it sees both folders. If a folder gets
 another name, change it in `vercel.json` too.
 
+The site's address is https://www.speakleaf.uz/. The code uses relative links, so it works at any address. The full address is only in
+the `canonical` line of each `index.html`, which tells search engines the official address, and in the READMEs with their website badge.
+Before, the site was at https://speak-leaf.vercel.app/. Browsers keep notes separately for each address, so don't redirect the old
+`/note/` there: people would no longer reach the notes they made at it, not even to export them.
+
 Both share one address, so they also share the browser's storage. The notepad was at `/` before; its notes stayed, because
 they belong to the address and not to the folder.
 

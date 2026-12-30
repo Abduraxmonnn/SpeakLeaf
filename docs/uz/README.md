@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://speak-leaf.vercel.app"><img src="../images/badges/website.svg" alt="Sayt: speak-leaf.vercel.app"></a>
+  <a href="https://www.speakleaf.uz/"><img src="../images/badges/website.svg" alt="Sayt: www.speakleaf.uz"></a>
   <img src="../images/badges/speech.svg" alt="Nutq: oʻzbek, rus, ingliz">
   <img src="../images/badges/private.svg" alt="Ovoz va videolar kompyuteringizda qoladi">
   <img src="../images/badges/account.svg" alt="Roʻyxatdan oʻtish shart emas">
@@ -45,7 +45,7 @@ U bepul va roʻyxatdan oʻtishni talab qilmaydi. **Oʻzbek, rus va ingliz tillar
 
 ## Ochish
 
-**[speak-leaf.vercel.app/note](https://speak-leaf.vercel.app/note/)** saytini Google Chrome yoki Microsoft Edgeda oching. Hech narsa oʻrnatish shart emas.
+**[www.speakleaf.uz/note](https://www.speakleaf.uz/note/)** saytini Google Chrome yoki Microsoft Edgeda oching. Hech narsa oʻrnatish shart emas.
 
 Saytni bir marta ochib, tilingizning nutq faylini yuklab olganingizdan keyin u internetsiz ham ishlaydi. Uni oʻz belgisi bor
 ilova qilib qoʻyish uchun manzil qatorining oʻng chetidagi oʻrnatish tugmasini bosing.
@@ -153,6 +153,11 @@ Savat faqat brauzeringizda saqlanadi. U papkada ham, eksport qilingan faylda ham
 - **Fayl bilan:** birinchi qurilmada **Hammasini eksport qilish** tugmasini bosing, faylni boshqa qurilmaga oʻtkazing va u
   yerda **Import qilish** tugmasini bosing. U yerda bor narsalar yoʻqolmaydi.
 
+SpeakLeaf avval [speak-leaf.vercel.app/note](https://speak-leaf.vercel.app/note/) manzilida edi. Brauzer har bir manzilning eslatmalarini
+alohida saqlaydi, shuning uchun u yerda yozilgan eslatmalar bu yerda oʻzi paydo boʻlmaydi. Ularni koʻchirish uchun eski manzilni ochib,
+**Hammasini eksport qilish** tugmasini, keyin yangi manzilda **Import qilish** tugmasini bosing. U yerda papka tanlagan boʻlsangiz, bu yerda
+ham oʻsha papkani tanlashingiz mumkin.
+
 ## Maʼlumotlarim maxfiy qoladimi?
 
 Ha. Ovozingiz yozib olinmaydi. SpeakLeaf ovozingiz, eslatmalaringiz va videolaringizni hech qayerga yubormaydi. Quyidagilarni
@@ -206,7 +211,7 @@ faqat 3, 4, 6 va 7-qadamlarni bajaring.
 
 `Failed to resolve import` degan xabar chiqsa, dasturni toʻxtating, `npm install`, keyin `npm run dev` deb yozing.
 
-Oʻz nusxangiz va [speak-leaf.vercel.app/note](https://speak-leaf.vercel.app/note/) eslatmalarni alohida saqlaydi. Ularni koʻchirish
+Oʻz nusxangiz va [www.speakleaf.uz/note](https://www.speakleaf.uz/note/) eslatmalarni alohida saqlaydi. Ularni koʻchirish
 uchun birida **Hammasini eksport qilish**, ikkinchisida **Import qilish** tugmasini bosing.
 
 ---

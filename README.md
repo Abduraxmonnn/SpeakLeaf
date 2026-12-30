@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://speak-leaf.vercel.app"><img src="docs/images/badges/website.svg" alt="Website: speak-leaf.vercel.app"></a>
+  <a href="https://www.speakleaf.uz/"><img src="docs/images/badges/website.svg" alt="Website: www.speakleaf.uz"></a>
   <img src="docs/images/badges/speech.svg" alt="Speech: Uzbek, Russian, English">
   <img src="docs/images/badges/private.svg" alt="Voice and videos stay on your computer">
   <img src="docs/images/badges/account.svg" alt="No account needed">
@@ -45,7 +45,7 @@ It is free, and it needs no account. It works in **Uzbek, Russian and English**.
 
 ## Open it
 
-Open **[speak-leaf.vercel.app/note](https://speak-leaf.vercel.app/note/)** in Google Chrome or Microsoft Edge. There is nothing to install.
+Open **[www.speakleaf.uz/note](https://www.speakleaf.uz/note/)** in Google Chrome or Microsoft Edge. There is nothing to install.
 
 After you have opened it once and got the speech file for your language, it also works without the internet. To have it as an
 app with its own icon, press the install button at the right end of the address bar.
@@ -148,6 +148,10 @@ The trash is kept only in your browser. It is not in the folder or in the export
 - **With a file:** press **Export everything** on the first device, move the file to the other one, and press **Import**
   there. Nothing that is already there is lost.
 
+SpeakLeaf was at [speak-leaf.vercel.app/note](https://speak-leaf.vercel.app/note/) before. A browser keeps notes separately for each
+address, so notes made there don't appear here by themselves. To bring them, open the old address, press **Export everything**, and then
+press **Import** at the new one. If you chose a folder there, you can choose the same folder here instead.
+
 ## Is it private?
 
 Yes. Your voice is never recorded, and your voice, notes and videos are not sent anywhere by SpeakLeaf. Some things to know:
@@ -199,7 +203,7 @@ Keep that window open while you use SpeakLeaf. To stop, press Ctrl C in it. Next
 
 If it says `Failed to resolve import`, stop it, type `npm install`, and then `npm run dev`.
 
-Your own copy and [speak-leaf.vercel.app/note](https://speak-leaf.vercel.app/note/) keep their notes separately. To move them, use
+Your own copy and [www.speakleaf.uz/note](https://www.speakleaf.uz/note/) keep their notes separately. To move them, use
 **Export everything** in one and **Import** in the other.
 
 ---
