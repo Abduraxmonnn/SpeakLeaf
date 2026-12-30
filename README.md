@@ -69,7 +69,9 @@ This changes the buttons and messages. The language you speak is chosen on the p
 Everything is saved by itself, and you can correct words while you talk. To add to a note later, open it, click the place
 where the new words should go, and press the blue **Speak** button.
 
-To type or paste a note instead, press **New note**, then **Text**. Press **Done** at the end.
+To type or paste a note instead, press **New note**, then **Text**. The **Record** button
+below the text writes what you say at the cursor, so you can type and speak in one note. Press **Done** at
+the end.
 
 To make a word bold, or to add headings, lists, checklists, quotes and links, select the words and press a button above the text.
 SpeakLeaf adds small signs, such as `**` for bold. This is called Markdown, and other programs know it too. Press **Preview**

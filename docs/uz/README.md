@@ -69,7 +69,9 @@ bosing. Bu tugmalar va xabarlar tilini oʻzgartiradi. Qaysi tilda gapirishingiz 
 Hammasi oʻzi saqlanadi, soʻzlarni gapirayotganda ham tuzatish mumkin. Eslatmaga keyin qoʻshimcha qilish uchun uni oching,
 yangi soʻzlar turadigan joyni bosing va koʻk **Gapirish** tugmasini bosing.
 
-Eslatmani qoʻlda yozish yoki tayyor matnni qoʻyish uchun **Yangi eslatma**, keyin **Matn** ni bosing. Oxirida **Tayyor**
+Eslatmani qoʻlda yozish yoki tayyor matnni qoʻyish uchun **Yangi eslatma**, keyin **Matn** ni bosing. Matn
+ostidagi **Yozib olish** tugmasi aytganlaringizni kursor turgan joyga yozadi: bitta eslatmada ham yozish, ham
+gapirish mumkin. Oxirida **Tayyor**
 tugmasini bosing.
 
 Soʻzni qalin qilish yoki sarlavha, roʻyxat, vazifalar roʻyxati, iqtibos va havola qoʻshish uchun soʻzlarni belgilang va matn tepasidagi tugmani

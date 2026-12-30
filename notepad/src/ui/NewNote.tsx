@@ -1,3 +1,4 @@
+import { Badge } from "@cloudflare/kumo/components/badge";
 import { Button } from "@cloudflare/kumo/components/button";
 import { LayerCard } from "@cloudflare/kumo/components/layer-card";
 import { Tabs } from "@cloudflare/kumo/components/tabs";
@@ -17,6 +18,7 @@ import { type Caret, type EditorHandle, NoteEditor } from "./NoteEditor";
 import { Problem } from "./Problem";
 import { type Pause, Recorder } from "./Recorder";
 import { ShowSidebar } from "./ShowSidebar";
+import { SpeakBar } from "./SpeakBar";
 import { Uploader } from "./Uploader";
 
 const ALL = ["upload", "record", "listen", "text"] as const;
@@ -41,15 +43,17 @@ interface Props {
   /** What has been typed here so far. It is saved as a note from the first letter. */
   text: string;
   onText: (text: string) => void;
+  /** Speaks into what has been typed. */
+  onSpeakHere: () => void;
   onDone: () => void;
 }
 
 /** The ways to begin a note: from a video or recording, by speaking, from the sound of a tab, or by typing. */
-export function NewNote({ way, onWay, language, onLanguage, folder, video, onFile, onShowVideo, speech, onSmallWindow, caret, onSpeak, pause, text, onText, onDone }: Props) {
+export function NewNote({ way, onWay, language, onLanguage, folder, video, onFile, onShowVideo, speech, onSmallWindow, caret, onSpeak, pause, text, onText, onSpeakHere, onDone }: Props) {
   const t = useTexts();
   const editor = useRef<EditorHandle>(null);
   const [previewing, setPreview] = useState(false);
-  const preview = previewing && text.trim() !== "";
+  const preview = previewing && !speech.dictation && text.trim() !== "";
   const speaking = speech.status === "opening" || speech.status === "listening" || speech.status === "finishing";
   const tab = (value: Way, Icon: Icon, name: string) => ({
     value,
@@ -115,20 +119,32 @@ export function NewNote({ way, onWay, language, onLanguage, folder, video, onFil
         )}
         {way === "text" && (
           <section aria-label={t.text} className="flex flex-1 flex-col gap-4">
+            <Problem text={speech.problem} onClose={speech.dismissProblem} />
             <LayerCard className="flex min-h-80 flex-1 flex-col">
-              <LayerCard.Secondary>{t.savedAsYouType}</LayerCard.Secondary>
+              <LayerCard.Secondary>
+                <span aria-live="polite">
+                  {speech.status === "listening" ? (
+                    <Badge variant="error" appearance="dot">
+                      {t.listening}
+                    </Badge>
+                  ) : (
+                    t.savedAsYouType
+                  )}
+                </span>
+              </LayerCard.Secondary>
               <LayerCard.Primary className="flex flex-1 flex-col gap-3">
-                <FormatBar editor={editor} empty={!text.trim()} preview={preview} onPreview={setPreview} />
+                <FormatBar editor={editor} disabled={speech.dictation !== null} empty={!text.trim()} preview={preview} onPreview={setPreview} />
                 {preview ? (
                   <MarkdownView text={text} onChange={onText} />
                 ) : (
                   <NoteEditor
                     ref={editor}
                     body={text}
-                    dictation={null}
+                    dictation={speech.dictation}
                     caret={caret}
                     placeholder={t.typeOrPaste}
-                    onChange={(next) => {
+                    onChange={(next, at) => {
+                      if (speech.dictation) return speech.type(next, at);
                       setPreview(false); // it may still be on from a note before this one
                       onText(next);
                       return true;
@@ -137,11 +153,24 @@ export function NewNote({ way, onWay, language, onLanguage, folder, video, onFil
                 )}
               </LayerCard.Primary>
             </LayerCard>
-            <footer>
+            <SpeakBar
+              status={speech.status}
+              progress={speech.progress}
+              language={language}
+              onLanguage={onLanguage}
+              onDownload={speech.download}
+              onSpeak={() => {
+                setPreview(false);
+                onSpeakHere();
+              }}
+              onStop={() => void speech.stop()}
+              label={t.record}
+              secondary
+            >
               <Button variant="primary" size="lg" disabled={!text.trim()} onClick={onDone}>
                 {t.done}
               </Button>
-            </footer>
+            </SpeakBar>
           </section>
         )}
       </div>

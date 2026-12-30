@@ -522,3 +522,34 @@ test("the logo leads to the page for uploading", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "Upload" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "All notes 1" })).toBeVisible(); // the menu is back, and the note is kept
 });
+
+test("a note that is being typed can also be spoken into", async ({ page }) => {
+  await openWithEnglish(page);
+  await page.getByRole("tab", { name: "Text" }).click();
+  const record = page.getByRole("button", { name: "Record", exact: true });
+  await note(page).fill("Start. End.");
+  await note(page).press("Home");
+  for (let i = 0; i < 6; i++) await note(page).press("ArrowRight");
+  await record.click();
+  await expect(page.getByText("Listening", { exact: true })).toBeVisible();
+  await expect(note(page)).toHaveValue(/^Start\. .*milk.* End\.$/, { timeout: 15_000 });
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(record).toBeEnabled(); // still on the Text tab, to type or speak more
+  await expect(page.getByRole("tab", { name: "Text" })).toHaveAttribute("aria-selected", "true");
+  await note(page).press("End");
+  await note(page).pressSequentially(" More.");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(note(page)).toHaveValue(/^Start\. .*milk.* End\. More\.$/);
+  await expect(page.getByRole("button", { name: "Text notes 1" })).toBeVisible(); // it stays a text note
+
+  // It can also begin with speech, and Done ends the listening.
+  await page.getByRole("button", { name: "New note", exact: true }).click();
+  await expect(note(page)).toHaveValue("");
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(note(page)).toHaveValue(/\w{3}/, { timeout: 15_000 });
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("textbox", { name: "Title" })).toBeVisible();
+  await expect(note(page)).toHaveValue(/\w{3}/);
+  await expect(page.getByText("Listening", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Text notes 2" })).toBeVisible();
+});

@@ -103,6 +103,7 @@ export function App() {
   const way = WAYS.find((w) => w === chosenWay) ?? "record";
   const from: Source = way === "listen" ? "tab" : "microphone";
   const [draftId, setDraftId] = useState(""); // the note being typed on the page for a new note
+  const draft = notes?.find((n) => n.id === draftId);
   const loaded = notes !== null;
   useEffect(() => {
     if (loaded) setPage(latest.current.every(isBlank) ? "new" : "notes");
@@ -176,6 +177,16 @@ export function App() {
     void speech.start(open.id, open.body, at);
   };
 
+  // The same for a note that is still being typed on the page for a new note. It begins here if nothing was typed yet.
+  const speakIntoDraft = () => {
+    const body = draft?.body ?? "";
+    const at = draft ? Math.min(caret.current?.[1] ?? body.length, body.length) : 0;
+    const id = draft?.id ?? add();
+    setDraftId(id);
+    recorded.current.id = "";
+    void speech.start(id, body, at);
+  };
+
   // Speaking belongs to one note, so it ends (and is saved) before another note opens.
   const afterSpeech = (action: () => void) => {
     recording.current = null;
@@ -185,11 +196,11 @@ export function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const speaking = (page === "notes" && !deletingId && !linkingId) || (page === "new" && (way === "record" || way === "listen"));
+      const speaking = (page === "notes" && !deletingId && !linkingId) || (page === "new" && way !== "upload");
       if (!speaking || event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.repeat) return;
       event.preventDefault();
       if (speech.status === "listening") void speech.stop();
-      else if (speech.status === "ready") (page === "new" ? record : speak)();
+      else if (speech.status === "ready") (page !== "new" ? speak : way === "text" ? speakIntoDraft : record)();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -199,7 +210,6 @@ export function App() {
 
   // After a cancelled or deleted video there is nothing to show but the place to choose another one.
   const starting = page === "new" || (page === "video" && video.stage === "empty");
-  const draft = notes.find((n) => n.id === draftId);
 
   const source = open.videoId ? video.saved.find((v) => v.id === open.videoId) : undefined;
   const openVideo = (saved: Video) => {
@@ -298,7 +308,8 @@ export function App() {
           pause={{ on: paused, text: open.body, start: pause, finish: finishRecording, onText: (body) => saveSpoken(open.id, body) }}
           text={draft?.body ?? ""}
           onText={(body) => (draft ? change(draft.id, { body }) : setDraftId(add({ body })))}
-          onDone={() => setPage("notes")}
+          onSpeakHere={speakIntoDraft}
+          onDone={() => afterSpeech(() => setPage("notes"))}
         />
       )}
       {small.window && <TranscriptWindow window={small.window} speech={speech} dark={mode === "dark"} />}

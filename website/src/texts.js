@@ -63,7 +63,7 @@ export const TEXTS = {
     text: {
       label: "Text",
       title: "Type a note and give it shape",
-      text: "Write or paste anything. The buttons above the text add headings, lists and emphasis, and the preview shows the finished note.",
+      text: "Type, paste or speak, all in one note. The buttons above the text add headings, lists and emphasis, and the preview shows the finished note.",
       points: [
         "Headings, bold, italics, lists, quotes and checklists to tick off",
         "Switch between editing and preview",
@@ -206,7 +206,7 @@ export const TEXTS = {
     text: {
       label: "Matn",
       title: "Eslatma yozing va uni tartibga soling",
-      text: "Istalgan matnni yozing yoki qoʻying. Matn ustidagi tugmalar sarlavha, roʻyxat va ajratilgan soʻzlar qoʻshadi, koʻrish rejimi esa tayyor eslatmani koʻrsatadi.",
+      text: "Bitta eslatmada yozing, matn qoʻying yoki gapiring. Matn ustidagi tugmalar sarlavha, roʻyxat va ajratilgan soʻzlar qoʻshadi, koʻrish rejimi esa tayyor eslatmani koʻrsatadi.",
       points: [
         "Sarlavha, qalin va qiya harf, roʻyxat, iqtibos va belgilab boriladigan vazifalar",
         "Tahrirlash va koʻrish orasida almashish",
@@ -352,7 +352,7 @@ export const TEXTS = {
     text: {
       label: "Текст",
       title: "Напишите заметку и наведите порядок",
-      text: "Печатайте или вставляйте что угодно. Кнопки над текстом добавляют заголовки, списки и выделение, а просмотр показывает готовую заметку.",
+      text: "Печатайте, вставляйте или говорите в одной заметке. Кнопки над текстом добавляют заголовки, списки и выделение, а просмотр показывает готовую заметку.",
       points: [
         "Заголовки, жирный шрифт, курсив, списки, цитаты и задачи с отметками",
         "Переключение между правкой и просмотром",
