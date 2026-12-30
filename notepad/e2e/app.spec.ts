@@ -144,11 +144,55 @@ test("on a phone the list of notes slides in and closes after a choice", async (
   await page.setViewportSize({ width: 390, height: 760 });
   await page.goto("/");
   await write(page, "First");
-  await page.getByRole("button", { name: /sidebar/i }).first().click();
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "Show sidebar" }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "New note" }).click();
   await expect(page.getByRole("heading", { name: "New note" })).toBeVisible();
   await expect(page.getByRole("button", { name: "All notes" })).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("on a phone the sidebar opens from the bar at the top and closes with its own button, a tap beside it, or a choice", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto("/");
+  const show = page.getByRole("button", { name: "Show sidebar" });
+  const menu = page.getByRole("button", { name: /^All notes/ });
+  await page.locator("main").evaluate((main) => main.scrollTo(0, main.scrollHeight));
+  await show.click();
+  await expect(menu).toBeInViewport();
+  await page.getByRole("button", { name: "Hide sidebar" }).click();
+  await expect(menu).toBeHidden();
+  await show.click();
+  await page.mouse.click(375, 300);
+  await expect(menu).toBeHidden();
+  await show.click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(menu).toBeHidden();
+  await write(page, "First");
+  await page.getByRole("button", { name: "New note" }).click(); // the plus in the bar
+  await expect(page.getByRole("heading", { name: "New note" })).toBeVisible();
+});
+
+test("on a phone a swipe opens and closes the sidebar, but not where it slides something else", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true })).newPage();
+  await page.goto("/");
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (from: number, to: number, y: number) => {
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from, y }] });
+    for (let i = 1; i <= 5; i++) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from + ((to - from) * i) / 5, y }] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const menu = page.getByRole("button", { name: /^All notes/ });
+  await write(page, "First");
+  await swipe(60, 260, 450);
+  await expect(menu).toBeInViewport();
+  await swipe(300, 80, 450);
+  await expect(menu).toBeHidden();
+  const buttons = (await page.getByRole("group", { name: "Formatting" }).boundingBox())!;
+  await swipe(60, 200, buttons.y + buttons.height / 2);
+  await page.waitForTimeout(400);
+  await expect(menu).toBeHidden();
 });
 
 test("the source code can be found from the site", async ({ page }) => {

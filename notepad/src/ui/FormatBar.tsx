@@ -60,6 +60,7 @@ export function FormatBar({ editor, disabled = false, empty, preview, onPreview 
               <Button
                 key={format}
                 shape="square"
+                className="max-md:size-10"
                 variant="ghost"
                 icon={<Icon size={18} />}
                 aria-label={name}
@@ -72,7 +73,7 @@ export function FormatBar({ editor, disabled = false, empty, preview, onPreview 
           </div>
         ))}
       </div>
-      <Button className="shrink-0" icon={preview ? PencilSimpleIcon : EyeIcon} disabled={disabled || (empty && !preview)} onClick={() => onPreview(!preview)}>
+      <Button className="shrink-0 max-md:h-10" icon={preview ? PencilSimpleIcon : EyeIcon} disabled={disabled || (empty && !preview)} onClick={() => onPreview(!preview)}>
         {preview ? t.edit : t.preview}
       </Button>
     </div>

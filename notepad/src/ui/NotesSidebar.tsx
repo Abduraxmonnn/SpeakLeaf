@@ -22,6 +22,7 @@ import {
   TrashIcon,
   UploadSimpleIcon,
   WarningCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTexts } from "../i18n";
@@ -66,6 +67,8 @@ const LISTS = [
   { id: "text", icon: TextTIcon, name: "textNotes", way: "text" },
 ] as const;
 const TRASH = { id: "trash", icon: TrashIcon, name: "trash", way: undefined } as const;
+/** A note or video in a list: on a phone it is as high as a finger needs. */
+const ITEM = "max-md:min-h-12 max-md:text-base";
 type List = (typeof LISTS)[number]["id"] | "trash";
 
 /** The main menu. Each of its rows turns it into that list. */
@@ -77,7 +80,7 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
   const [emptying, setEmptying] = useState(false);
   const [lists, setLists] = useSetting("lists", "open");
   const expanded = lists === "open";
-  const { open, setOpenMobile } = useSidebar();
+  const { open, isMobile, setOpenMobile } = useSidebar();
   const [, remember] = useSetting("sidebar", "open");
   useEffect(() => remember(open ? "open" : "closed"), [open, remember]);
   const written = useMemo(() => notes.filter((note) => !isBlank(note) || note.id === shown.note), [notes, shown.note]);
@@ -115,8 +118,8 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
   };
 
   return (
-    <Sidebar aria-label={t.notes}>
-      <Sidebar.Header className="border-b-0 px-5 pt-2">
+    <Sidebar aria-label={t.notes} className="max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] max-md:[--sidebar-width:min(20rem,85vw)]">
+      <Sidebar.Header className="border-b-0 px-5 pt-2 max-md:pr-2">
         {/* The way home: the page where a video or recording can be uploaded, with the menu beside it. */}
         <button
           type="button"
@@ -137,10 +140,13 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
           rel="noreferrer"
           aria-label={t.sourceCode}
           title={t.sourceCode}
-          className="ml-auto rounded p-1 text-kumo-subtle outline-none hover:text-kumo-default focus-visible:ring-2 focus-visible:ring-kumo-focus"
+          className="ml-auto rounded p-1 max-md:p-3 text-kumo-subtle outline-none hover:text-kumo-default focus-visible:ring-2 focus-visible:ring-kumo-focus"
         >
           <GithubLogoIcon size={20} weight="fill" />
         </a>
+        {isMobile && (
+          <Button variant="ghost" shape="square" className="size-11" icon={<XIcon size={22} />} aria-label={t.hideSidebar} title={t.hideSidebar} onClick={() => setOpenMobile(false)} />
+        )}
       </Sidebar.Header>
 
       <Sidebar.SlidingViews activeKey={view}>
@@ -162,6 +168,7 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
                   <Button
                     variant="ghost"
                     shape="square"
+                    className="max-md:size-11"
                     icon={<CaretDownIcon size={18} className={`transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} />}
                     aria-label={expanded ? t.collapseLists : t.expandLists}
                     title={expanded ? t.collapseLists : t.expandLists}
@@ -198,7 +205,7 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
             <Button
               ref={back}
               variant="ghost"
-              className="h-10 w-full justify-start gap-3 rounded-xl px-3 text-base font-semibold"
+              className="h-10 w-full justify-start gap-3 rounded-xl px-3 text-base font-semibold max-md:h-12"
               icon={<ArrowLeftIcon size={20} />}
               aria-label={`${t.back}: ${t[name]}`}
               title={t.back}
@@ -234,7 +241,7 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
                   <InputGroup.Addon>
                     <MagnifyingGlassIcon />
                   </InputGroup.Addon>
-                  <InputGroup.Input type="search" aria-label={t.searchNotes} placeholder={t.searchNotes} value={query} onChange={(e) => setQuery(e.target.value)} />
+                  <InputGroup.Input className="max-md:text-lg" type="search" aria-label={t.searchNotes} placeholder={t.searchNotes} value={query} onChange={(e) => setQuery(e.target.value)} />
                 </InputGroup>
               </div>
             )}
@@ -242,7 +249,7 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
               {list === "videos" &&
                 videos.map((video) => (
                   <Sidebar.MenuItem key={video.id}>
-                    <Sidebar.MenuButton active={video.id === shown.video} icon={FilmStripIcon} onClick={choose(() => onOpenVideo(video))}>
+                    <Sidebar.MenuButton className={ITEM} active={video.id === shown.video} icon={FilmStripIcon} onClick={choose(() => onOpenVideo(video))}>
                       {video.fileName}
                     </Sidebar.MenuButton>
                   </Sidebar.MenuItem>
@@ -250,6 +257,7 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
               {(list === "trash" ? trashed : found).map((note) => (
                 <Sidebar.MenuItem key={note.id}>
                   <Sidebar.MenuButton
+                    className={ITEM}
                     active={note.id === (list === "trash" ? shown.trashed : shown.note)}
                     icon={iconOf(note)}
                     onClick={choose(() => (list === "trash" ? onOpenTrashed : onOpen)(note.id))}
@@ -277,7 +285,7 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
         <Button
           ref={list === "trash" ? row : undefined}
           variant="ghost"
-          className={`h-10 w-full justify-start gap-3 rounded-xl px-3 text-base ${current === "trash" ? "bg-kumo-tint" : ""}`}
+          className={`h-10 w-full justify-start gap-3 rounded-xl px-3 text-base max-md:h-12 ${current === "trash" ? "bg-kumo-tint" : ""}`}
           icon={<TrashIcon size={20} />}
           onClick={() => show("trash")}
         >
@@ -287,21 +295,22 @@ export function NotesSidebar({ notes, videos, trashed, shown, dark, onOpen, onNe
         <div className="flex items-center">
           <Button
             variant="ghost"
-            className="h-10 flex-1 justify-start gap-3 rounded-xl px-3 text-base"
+            className="h-10 flex-1 justify-start gap-3 rounded-xl px-3 text-base max-md:h-12"
             icon={folder.status === "problem" ? <WarningCircleIcon size={20} weight="fill" className="text-kumo-warning" /> : <GearSixIcon size={20} />}
-            onClick={onSettings}
+            onClick={choose(onSettings)}
           >
             {t.settings}
           </Button>
           <Button
             variant="ghost"
             shape="square"
+            className="max-md:size-11"
             icon={dark ? SunIcon : MoonIcon}
             aria-label={dark ? t.lightMode : t.darkMode}
             title={dark ? t.lightMode : t.darkMode}
             onClick={onToggleDark}
           />
-          <Sidebar.Trigger aria-label={t.hideSidebar} title={t.hideSidebar} />
+          {!isMobile && <Sidebar.Trigger aria-label={t.hideSidebar} title={t.hideSidebar} />}
         </div>
       </Sidebar.Footer>
       <DeleteDialog open={emptying} onOpenChange={setEmptying} title={t.emptyTrashTitle} text={t.emptyTrashText(trashed.length)} action={t.deleteForever} onDelete={onEmptyTrash} />
@@ -332,7 +341,7 @@ function MenuRow({ ref, icon: Icon, active, count, main = false, apart = false, 
         active={active}
         icon={<Icon size={main ? 24 : 20} weight={main ? "fill" : "regular"} className={`shrink-0 ${main ? "text-kumo-link" : ""}`} />}
         onClick={onClick}
-        className={`rounded-xl text-base ${main ? "min-h-13 min-w-0 flex-1 border border-kumo-line font-semibold shadow-xs" : "min-h-10 font-normal"}`}
+        className={`rounded-xl text-base ${main ? "min-h-13 min-w-0 flex-1 border border-kumo-line font-semibold shadow-xs" : "min-h-10 font-normal max-md:min-h-12"}`}
       >
         {children}
         {main ? (

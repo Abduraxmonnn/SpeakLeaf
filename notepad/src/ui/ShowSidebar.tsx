@@ -4,11 +4,11 @@ import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useTexts } from "../i18n";
 import type { useFolder } from "../storage/useFolder";
 
-/** Brings the hidden list of notes back, and shows a folder that needs attention while the list can't. */
+/** Brings the hidden list of notes back, and shows a folder that needs attention while the list can't. On a phone PhoneBar does this. */
 export function ShowSidebar({ folder }: { folder: Pick<ReturnType<typeof useFolder>, "status" | "reconnect"> }) {
   const t = useTexts();
   const { open, isMobile } = useSidebar();
-  if (open && !isMobile) return null; // the button to hide it is in the sidebar itself
+  if (open || isMobile) return null; // the button to hide it is in the sidebar itself
   return (
     <div className="flex items-center gap-1">
       <Sidebar.Trigger aria-label={t.showSidebar} title={t.showSidebar} />

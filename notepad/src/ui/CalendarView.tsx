@@ -59,7 +59,7 @@ export function CalendarView({ notes, videos, month, onMonth, onOpen, onOpenVide
   };
   return (
     <main className="min-w-0 flex-1 overflow-y-auto">
-      <div className="flex min-h-full flex-col gap-4 p-4 md:p-6">
+      <div className="flex min-h-full flex-col gap-4 p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] md:p-6">
         <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <ShowSidebar folder={folder} />
           <div aria-hidden className="w-14 shrink-0 overflow-hidden rounded-lg border border-kumo-line bg-kumo-base text-center">

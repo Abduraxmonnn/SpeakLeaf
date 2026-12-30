@@ -65,7 +65,7 @@ function LinkForm({ link, onClose, onSave }: { link: string | undefined; onClose
       <Input
         type="text"
         inputMode="url"
-        className="mt-4 w-full"
+        className="mt-4 w-full max-md:text-lg"
         aria-label={t.videoLink}
         aria-invalid={wrong}
         placeholder={t.pasteVideoLink}

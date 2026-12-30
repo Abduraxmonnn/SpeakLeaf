@@ -80,7 +80,7 @@ export function NewNote({ way, onWay, language, onLanguage, folder, video, onFil
   );
   return (
     <main className="min-w-0 flex-1 overflow-y-auto">
-      <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-4 p-4 md:p-8">
+      <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-4 p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8">
         <header className="flex items-center gap-1">
           <ShowSidebar folder={folder} />
           <div className="min-w-0">
@@ -93,6 +93,7 @@ export function NewNote({ way, onWay, language, onLanguage, folder, video, onFil
 
         <Tabs
           variant="underline"
+          listClassName="max-md:h-11 max-md:pb-0"
           aria-label={t.newNote}
           value={way}
           onValueChange={(value) => onWay(value as Way)}

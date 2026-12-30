@@ -48,7 +48,7 @@ export function VideoView({ video, language, folder, onSaveNote }: Props) {
   const save = (format: keyof typeof FORMATS) => download(`${video.name}.${format}`, new Blob([FORMATS[format](cues)], { type: "text/plain;charset=utf-8" }));
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-8">
+    <main className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8">
       <header className="flex items-center gap-1">
         <ShowSidebar folder={folder} />
         <div className="min-w-0 flex-1">
@@ -189,7 +189,7 @@ function CueRow({ cue, locked, onSeek, onEdit }: { cue: Cue; locked: boolean; on
         readOnly={locked}
         rows={1}
         onChange={(event) => onEdit(event.target.value.replace(/\n/g, " "))}
-        className="field-sizing-content min-h-7 min-w-0 flex-1 resize-none rounded bg-transparent px-1 py-0.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-kumo-focus"
+        className="field-sizing-content min-h-7 min-w-0 flex-1 resize-none rounded bg-transparent px-1 py-0.5 text-base outline-none max-md:text-lg focus-visible:ring-2 focus-visible:ring-kumo-focus"
       />
     </li>
   );

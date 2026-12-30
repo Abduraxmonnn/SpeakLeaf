@@ -23,6 +23,7 @@ import { MarkdownView } from "./ui/MarkdownView";
 import { NewNote, type Way, WAYS } from "./ui/NewNote";
 import { type Caret, type EditorHandle, NoteEditor } from "./ui/NoteEditor";
 import { NotesSidebar } from "./ui/NotesSidebar";
+import { PhoneBar } from "./ui/PhoneBar";
 import { Problem } from "./ui/Problem";
 import { download } from "./ui/download";
 import { SettingsDialog } from "./ui/SettingsDialog";
@@ -262,7 +263,7 @@ export function App() {
   const eraseNotes = (ids: string[]) => void erase(ids).catch(() => toasts.add({ title: t.notErased, variant: "error" }));
 
   return (
-    <Sidebar.Provider collapsible="offcanvas" defaultOpen={sidebar === "open"} className="h-dvh bg-kumo-canvas text-kumo-default">
+    <Sidebar.Provider collapsible="offcanvas" defaultOpen={sidebar === "open"} className="h-dvh bg-kumo-canvas text-kumo-default max-md:flex-col">
       {import.meta.env.PROD && <Analytics />}
       <NotesSidebar
         notes={notes}
@@ -286,6 +287,7 @@ export function App() {
         onSettings={() => setSettingsOpen(true)}
         onToggleDark={() => setMode(mode === "dark" ? "light" : "dark")}
       />
+      <PhoneBar folder={folder} onNew={starting ? undefined : () => afterSpeech(() => startNew())} />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} folder={folder} backup={backup} />
       {starting && (
         <NewNote
@@ -363,10 +365,11 @@ export function App() {
         />
       )}
       {!starting && (
-        <main className={page === "notes" ? "flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-8" : "hidden"}>
+        <main className={page === "notes" ? "flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-4 max-md:gap-3 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8" : "hidden"}>
           <header className="flex flex-wrap items-center gap-1">
             <ShowSidebar folder={folder} />
-            <div className="min-w-48 flex-1">
+            {/* On a phone the title has its own row, with the date and the buttons below it. */}
+            <div className="max-md:contents md:min-w-48 md:flex-1">
               <input
                 aria-label={t.title}
                 placeholder={t.untitled}
@@ -374,7 +377,7 @@ export function App() {
                 onChange={(e) => change(open.id, { title: e.target.value })}
                 className="w-full truncate rounded bg-transparent text-xl font-semibold outline-none placeholder:text-kumo-placeholder focus-visible:ring-2 focus-visible:ring-kumo-focus"
               />
-              <div className="flex flex-wrap items-center gap-x-3 text-sm text-kumo-subtle">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 text-sm text-kumo-subtle">
                 {t.longDate(open.createdAt)}
                 {source && (
                   <Button size="sm" icon={VideoCameraIcon} onClick={() => afterSpeech(() => openVideo(source))}>
@@ -388,23 +391,24 @@ export function App() {
               <Button
                 shape="square"
                 variant="ghost"
+                className="max-md:size-11"
                 icon={open.pinned ? PushPinSlashIcon : PushPinIcon}
                 aria-label={open.pinned ? t.unpinNote : t.pinNote}
                 title={open.pinned ? t.unpinNote : t.pinNote}
                 onClick={() => change(open.id, { pinned: !open.pinned })}
               />
-              <Button shape="square" variant="ghost" icon={CopyIcon} aria-label={t.copyNote} title={t.copyNote} disabled={!open.body} onClick={copy} />
+              <Button shape="square" variant="ghost" className="max-md:size-11" icon={CopyIcon} aria-label={t.copyNote} title={t.copyNote} disabled={!open.body} onClick={copy} />
               <DropdownMenu>
                 <DropdownMenu.Trigger
-                  render={<Button shape="square" variant="ghost" icon={ExportIcon} aria-label={t.exportNote} title={t.exportNote} disabled={isBlank(open)} />}
+                  render={<Button shape="square" variant="ghost" className="max-md:size-11" icon={ExportIcon} aria-label={t.exportNote} title={t.exportNote} disabled={isBlank(open)} />}
                 />
                 <DropdownMenu.Content>
                   <DropdownMenu.Item onClick={() => downloadNote("txt")}>{t.textFile}</DropdownMenu.Item>
                   <DropdownMenu.Item onClick={() => downloadNote("md")}>{t.markdownFile}</DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu>
-              <Button variant="destructive" icon={TrashIcon} aria-label={t.deleteNote} onClick={() => (isBlank(open) ? deleteNote() : setDeletingId(open.id))}>
-                {t.delete}
+              <Button variant="destructive" className="max-md:size-11 max-md:justify-center max-md:gap-0 max-md:p-0" icon={TrashIcon} aria-label={t.deleteNote} onClick={() => (isBlank(open) ? deleteNote() : setDeletingId(open.id))}>
+                <span className="max-md:hidden">{t.delete}</span>
               </Button>
             </div>
           </header>

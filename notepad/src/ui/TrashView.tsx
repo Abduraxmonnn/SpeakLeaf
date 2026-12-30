@@ -25,7 +25,7 @@ export function TrashView({ note, folder, onRestore, onErase }: Props) {
   const [asking, setAsking] = useState(false);
   const name = nameOf(note, t.untitled);
   return (
-    <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-8">
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] md:p-8">
       <header className="flex flex-wrap items-center gap-2">
         <ShowSidebar folder={folder} />
         <div className="min-w-48 flex-1">

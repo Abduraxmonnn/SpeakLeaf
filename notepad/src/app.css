@@ -10,6 +10,27 @@ body {
   margin: 0;
 }
 
+/* On a phone: what is beside the open sidebar is dark, so that it is clear where a tap closes it. */
+[data-sidebar-backdrop] {
+  background: rgb(0 0 0 / 0.6);
+}
+
+/* There a sideways swipe moves the sidebar (PhoneBar.tsx), so the browser must not go a page back. Rows that slide keep theirs. */
+@media (max-width: 767px) {
+  html {
+    overscroll-behavior-x: none;
+  }
+  body,
+  main,
+  main .overflow-y-auto,
+  main textarea,
+  [data-sidebar="sidebar"],
+  [data-sidebar="viewport"],
+  [data-sidebar-backdrop] {
+    touch-action: pan-y pinch-zoom;
+  }
+}
+
 /* The text and the ruled lines share one line height, so every row of words sits on a line. */
 .paper {
   background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--color-kumo-line) calc(var(--line) - 1px));
