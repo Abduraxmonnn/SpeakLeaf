@@ -45,15 +45,15 @@ export const en = {
   showSidebar: "Show sidebar",
 
   // Starting a note
-  newNoteHint: "Upload a video, speak, or type. Everything stays on this device.",
+  newNoteHint: "Upload a video or MP3, speak, or type. Everything stays on this device.",
   upload: "Upload",
   record: "Record",
   listenTab: "Listen tab",
   text: "Text",
-  dropFile: "Drop a video or recording here, or choose one",
+  dropFile: "Drop a video or MP3 here, or choose one",
   uploadHint: "You get its words as text. For a video, you can also get a copy with subtitles.",
   chooseFile: "Choose file",
-  speechFileFirst: (megabytes: number) => `The speech file for this language (${megabytes} MB) downloads once, before the first video.`,
+  speechFileFirst: (megabytes: number) => `The speech file for this language (${megabytes} MB) downloads once, before the first file.`,
   recordHint: "Press the microphone and speak. The words appear as you talk.",
   chooseTab: "Choose tab",
   listenHint: "Play a video in another tab, and its words appear here. When the browser asks, choose that tab and leave its sound switched on.",

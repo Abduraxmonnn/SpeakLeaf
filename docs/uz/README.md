@@ -97,20 +97,20 @@ Eslatmaga keyin qoʻshimcha qilsangiz ham, u boshlangan kunida qoladi.
 Oʻchirilgan eslatmalar chap pastdagi **Savat** ga tushadi va u yerda 30 kun turadi. Eslatmani qaytarish uchun uni
 ochib, **Tiklash** tugmasini bosing.
 
-## Videoni matnga aylantirish
+## Video yoki MP3 faylni matnga aylantirish
 
 1. **Yangi eslatma** tugmasini, keyin **Yuklash** ni bosing. Chap tepadagi SpeakLeaf logotipi ham shu sahifani ochadi.
 2. Videoda qaysi tilda gapirilishini tanlang.
-3. **Fayl tanlash** tugmasini bosing va soʻzlar paydo boʻlishini kuting.
+3. **Fayl tanlash** tugmasini bosing, video yoki audio faylni (masalan, MP3) tanlang va soʻzlar paydo boʻlishini kuting.
 4. Biror soʻz xato boʻlsa, oʻsha qatorni bosib, tuzating.
 
-Video va uning matni saqlanib qoladi. Ularni chap tomondagi **Videolar** ichidan topasiz.
+Fayl va uning matni saqlanib qoladi. Ularni chap tomondagi **Videolar** ichidan topasiz.
 
 Keyin kerakli tugmani tanlang:
 
 | Tugma | Nima olasiz |
 | --- | --- |
-| **Subtitrli video yaratish** | Soʻzlari tasvir ustida chiqadigan video nusxasi |
+| **Subtitrli video yaratish** | Soʻzlari tasvir ustida chiqadigan video nusxasi (audio fayllar uchun emas) |
 | **Eslatma qilib saqlash** | Soʻzlar eslatma boʻladi, unda videoni ochadigan tugma turadi |
 | **Matnni yuklab olish** | Soʻzlar matn yoki subtitr fayli boʻladi |
 

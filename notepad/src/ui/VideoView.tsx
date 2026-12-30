@@ -55,7 +55,7 @@ export function VideoView({ video, language, folder, onSaveNote }: Props) {
           <Text variant="heading" size="lg" as="h1" truncate>
             {video.fileName}
           </Text>
-          <p className="text-sm text-kumo-subtle">{t.videoStays}</p>
+          <p className="text-sm text-kumo-subtle">{video.hasPicture ? t.videoStays : t.audioStays}</p>
         </div>
         {video.id && !working && (
           <Button variant="destructive" icon={TrashIcon} onClick={() => setDeleting(true)}>

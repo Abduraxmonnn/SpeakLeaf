@@ -93,20 +93,20 @@ A note stays on the day you started it, also when you add to it later.
 
 Deleted notes go to **Trash**, at the bottom left, and stay there for 30 days. Open one and press **Restore** to get it back.
 
-## Turn a video into text
+## Turn a video or MP3 into text
 
 1. Press **New note**, then **Upload**. A click on the SpeakLeaf logo at the top left opens the same page.
 2. Choose the language spoken in the video.
-3. Press **Choose file**, and wait for the words to appear.
+3. Press **Choose file**, choose a video or a sound file such as MP3, and wait for the words to appear.
 4. If a word is wrong, click its line and correct it.
 
-The video and its words are kept. You find them again under **Videos** on the left.
+The file and its words are kept. You find them again under **Videos** on the left.
 
 Then choose what you want:
 
 | Button | What you get |
 | --- | --- |
-| **Make video with subtitles** | A copy of the video with the words on the picture |
+| **Make video with subtitles** | A copy of the video with the words on the picture (not for sound files) |
 | **Save as note** | The words as a note, with a button that opens the video |
 | **Download text** | The words as a text or subtitle file |
 

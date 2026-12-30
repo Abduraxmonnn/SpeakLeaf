@@ -31,10 +31,10 @@ export const TEXTS = {
     },
     upload: {
       label: "Upload",
-      title: "Turn a video into text",
+      title: "Turn a video or MP3 into text",
       text: "Choose a video or an audio file. You get every sentence with its time, ready to correct, save or download.",
       points: [
-        "Works with video and audio files",
+        "Works with video, MP3 and other audio files",
         "Makes a copy of the video with subtitles in the size, colour and place you choose",
         "Saves the words as a note or a subtitle file",
       ],
@@ -174,10 +174,10 @@ export const TEXTS = {
     },
     upload: {
       label: "Yuklash",
-      title: "Videoni matnga aylantiring",
+      title: "Video yoki MP3 faylni matnga aylantiring",
       text: "Video yoki audio fayl tanlang. Har bir gapni vaqti bilan olasiz, uni tuzatish, saqlash yoki yuklab olish mumkin.",
       points: [
-        "Video va audio fayllar bilan ishlaydi",
+        "Video, MP3 va boshqa audio fayllar bilan ishlaydi",
         "Siz tanlagan oʻlcham, rang va joydagi subtitrlar bilan video nusxasini yaratadi",
         "Soʻzlarni eslatma yoki subtitr fayli qilib saqlaydi",
       ],
@@ -320,10 +320,10 @@ export const TEXTS = {
     },
     upload: {
       label: "Загрузить",
-      title: "Превратите видео в текст",
+      title: "Превратите видео или MP3 в текст",
       text: "Выберите видео или аудиофайл. Вы получите каждую фразу с её временем: её можно исправить, сохранить или скачать.",
       points: [
-        "Работает с видео и аудиофайлами",
+        "Работает с видео, MP3 и другими аудиофайлами",
         "Создаёт копию видео с субтитрами: размер, цвет и место выбираете вы",
         "Сохраняет слова как заметку или файл субтитров",
       ],

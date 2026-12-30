@@ -131,3 +131,15 @@ test("subtitles get the chosen size, colour and place, and the choice is remembe
   expect((await readVideo(page, data, 5, 0.08)).yellow).toBeGreaterThan(0.02);
   expect(await readVideo(page, data, 5)).toMatchObject({ white: 0, yellow: 0 });
 });
+
+test("a sound file becomes text too, without the video buttons", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("language", "en"));
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Upload" }).click();
+  await page.getByLabel("Video file").setInputFiles(path.join(import.meta.dirname, "speech.wav"));
+  await expect(page.getByRole("button", { name: "Save as note" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("main header").getByText("Audio stays on this device")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make video with subtitles" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Save as note" }).click();
+  await expect(page.getByRole("textbox", { name: "Note", exact: true })).toHaveValue(/milk and bread/);
+});
